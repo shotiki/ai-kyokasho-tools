@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI導入 ROI計算機</title>
+<meta name="description" content="AIツール導入の年間効果額・費用・ROI・損益分岐の削減時間をその場で計算します（AI教科書 基本編 第8章）">
+<style>
+:root{--bg:#F6F7F9;--surface:#FFFFFF;--fg:#1D2733;--sub:#5B6776;--line:#D9DEE5;--accent:#1B365D;--accent2:#1E8C86;--mark:#C0392B;--chip:#E8F4F3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171E;--surface:#1A212B;--fg:#E6EBF1;--sub:#9AA6B5;--line:#2C3643;--accent:#8DB4E8;--accent2:#4FD1C5;--mark:#FF7A6B;--chip:#1D3433}}
+:root[data-theme="dark"]{--bg:#12171E;--surface:#1A212B;--fg:#E6EBF1;--sub:#9AA6B5;--line:#2C3643;--accent:#8DB4E8;--accent2:#4FD1C5;--mark:#FF7A6B;--chip:#1D3433}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:28px 16px 48px}
+.chip{display:inline-block;background:var(--chip);color:var(--accent2);font-weight:700;font-size:12px;padding:2px 12px;border-radius:999px}
+h1{font-size:clamp(22px,4.5vw,30px);margin:10px 0 6px;line-height:1.3}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.formula{font-weight:700;text-align:center;padding:12px;border:2px solid var(--accent);border-radius:10px;margin:0 0 18px;background:var(--surface);font-size:clamp(14px,2.6vw,17px)}
+.roi{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+h2{font-size:15px;margin:0 0 8px;color:var(--accent)}
+.inputs{display:grid;gap:10px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:8px;align-items:center;font-size:14px}
+label small{display:block;color:var(--sub);font-size:11.5px;line-height:1.4}
+input{font:inherit;font-variant-numeric:tabular-nums;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;text-align:right;font-size:16px}
+input[aria-invalid="true"]{border-color:var(--mark);outline:1px solid var(--mark)}
+.outputs{display:grid;gap:6px;align-content:start}
+.outputs>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.outputs b{font-variant-numeric:tabular-nums}
+.outputs .big b{font-size:28px;color:var(--accent2)}
+.outputs b.neg{color:var(--mark)}
+.err{margin:4px 0 0;font-size:13px;color:var(--mark);border-left:3px solid var(--mark);padding:4px 10px}
+.reset{margin-top:10px;font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.note{margin:20px 0 0;padding:12px 14px;border-left:4px solid var(--mark);background:var(--surface);font-size:14px}
+.how{margin-top:20px;font-size:14px;color:var(--sub)}
+.how li{margin:2px 0}
+footer{margin-top:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<span class="chip">AI教科書 基本編 第8章</span>
+<h1>AI導入 ROI計算機</h1>
+<p class="lead">自社の数字を入れると、AIツール導入の年間効果額・費用・ROIと、元が取れる削減時間をその場で計算します。初期値は記事の「試算例1（300人の全社展開）」です。入力した数字はどこにも送信されません。</p>
+<div class="formula">ROI（%）＝（効果額 − 費用）÷ 費用 × 100</div>
+
+<div class="roi" id="roi">
+  <div>
+    <h2>入力</h2>
+    <div class="inputs">
+      <label for="r-users"><span>利用者数（人）</span><input id="r-users" type="number" inputmode="numeric" min="1" value="300"></label>
+      <label for="r-active"><span>アクティブ率（%）<small>実際に使っている人の割合</small></span><input id="r-active" type="number" inputmode="decimal" min="0" max="100" value="70"></label>
+      <label for="r-hours"><span>1人あたり削減時間（時間／月）</span><input id="r-hours" type="number" inputmode="decimal" min="0" step="0.5" value="8"></label>
+      <label for="r-eff"><span>実効率（%）<small>浮いた時間のうち価値ある仕事に回った割合</small></span><input id="r-eff" type="number" inputmode="decimal" min="0" max="100" value="60"></label>
+      <label for="r-wage"><span>時給換算（円）</span><input id="r-wage" type="number" inputmode="numeric" min="0" step="100" value="3500"></label>
+      <label for="r-lic"><span>ライセンス（円／人・月）</span><input id="r-lic" type="number" inputmode="numeric" min="0" step="100" value="4500"></label>
+      <label for="r-other"><span>その他の年間費用（円）<small>教育・推進体制・環境整備など</small></span><input id="r-other" type="number" inputmode="numeric" min="0" step="100000" value="7800000"></label>
+    </div>
+    <button class="reset" type="button" id="reset">初期値に戻す</button>
+  </div>
+  <div>
+    <h2>結果（年間）</h2>
+    <div class="outputs" aria-live="polite">
+      <div><span>効果額</span><b id="o-benefit">-</b></div>
+      <div><span>費用</span><b id="o-cost">-</b></div>
+      <div><span>差引</span><b id="o-net">-</b></div>
+      <div class="big"><span>ROI</span><b id="o-roi">-</b></div>
+      <div><span>損益分岐の削減時間</span><b id="o-be">-</b></div>
+      <p class="err" id="roi-err" hidden></p>
+    </div>
+  </div>
+</div>
+
+<div class="note"><strong>⚠ 注意</strong>　時間削減を金額に換算した効果は、人件費が実際に減るわけではありません（「浮いた時間」の価値）。経営層には、時間の再配分で何が生まれたか（新規提案数、顧客対応の質、残業削減、外注費削減など）と合わせて説明すると説得力が増します。</div>
+
+<div class="how">
+  <p style="margin:16px 0 4px">計算のしかた</p>
+  <ul>
+    <li>効果額 ＝ 利用者数 × アクティブ率 × 削減時間 × 12か月 × 実効率 × 時給</li>
+    <li>費用 ＝ ライセンス × 利用者数 × 12か月 ＋ その他の年間費用</li>
+    <li>損益分岐の削減時間 ＝ 費用 ÷（利用者数 × アクティブ率 × 12か月 × 実効率 × 時給）</li>
+  </ul>
+</div>
+
+<footer>出典：「ビジネスパーソンのためのAI教科書」基本編 第8章（note）<br>
+<a href="https://note.com/humble_holly2672/n/nfe2dacc52b95" target="_blank" rel="noopener">← 記事に戻る：AIツールは契約しただけでは使われない</a></footer>
+</main>
+<script>
+(function(){
+  var D={'r-users':300,'r-active':70,'r-hours':8,'r-eff':60,'r-wage':3500,'r-lic':4500,'r-other':7800000};
+  var F={'r-users':['利用者数',1,null],'r-active':['アクティブ率',0,100],'r-hours':['削減時間',0,null],'r-eff':['実効率',0,100],'r-wage':['時給換算',0,null],'r-lic':['ライセンス',0,null],'r-other':['その他の年間費用',0,null]};
+  function yen(x){var s=x<0?'−':'';x=Math.abs(x);return s+(x>=1e8?(x/1e8).toFixed(2)+'億円':Math.round(x/1e4).toLocaleString('ja-JP')+'万円');}
+  function set(id,t,c){var e=document.getElementById(id);e.textContent=t;e.className=c||'';}
+  function calc(){
+    var val={},errs=[];
+    Object.keys(F).forEach(function(id){
+      var el=document.getElementById(id),s=el.value.trim(),x=parseFloat(s),d=F[id],bad='';
+      if(s===''||!isFinite(x))bad=d[0]+'が空欄または数値ではありません';
+      else if(x<d[1])bad=d[0]+'は'+d[1]+'以上にしてください';
+      else if(d[2]!==null&&x>d[2])bad=d[0]+'は'+d[2]+'以下にしてください';
+      el.setAttribute('aria-invalid',bad?'true':'false'); if(bad)errs.push(bad); val[id]=x;});
+    var err=document.getElementById('roi-err');
+    if(errs.length){['o-benefit','o-cost','o-net','o-roi','o-be'].forEach(function(id){set(id,'-');});
+      err.textContent='入力を確認してください：'+errs.join('／');err.hidden=false;return;}
+    err.hidden=true;
+    var u=val['r-users'],a=val['r-active']/100,h=val['r-hours'],e=val['r-eff']/100,w=val['r-wage'],l=val['r-lic'],o=val['r-other'];
+    var unit=u*a*12*e*w,benefit=unit*h,cost=l*u*12+o,net=benefit-cost;
+    set('o-benefit',yen(benefit));set('o-cost',yen(cost));set('o-net',yen(net),net<0?'neg':'');
+    if(cost>0){var roi=net/cost*100;set('o-roi',(Math.round(roi*10)/10)+'%',roi<0?'neg':'');}
+    else set('o-roi','算定不可（費用0円）');
+    if(cost<=0)set('o-be','月 0 時間／人（費用0円）');
+    else if(unit>0)set('o-be','月 '+(Math.round(cost/unit*10)/10)+' 時間／人');
+    else set('o-be','この条件では到達しない');
+  }
+  document.getElementById('roi').addEventListener('input',calc);
+  document.getElementById('reset').addEventListener('click',function(){Object.keys(D).forEach(function(id){document.getElementById(id).value=D[id];});calc();});
+  calc();
+})();
+</script>
+</body>
+</html>
