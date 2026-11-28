@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIセキュリティ対策 診断</title>
+<meta name="description" content="生成AIのセキュリティ対策チェックリストにチェックを入れると、達成度とできていない項目の次の一手が出ます（AI教科書 基本編 第9章）">
+<style>
+:root{--bg:#F6F7F9;--surface:#FFFFFF;--fg:#1D2733;--sub:#5B6776;--line:#D9DEE5;--accent:#1B365D;--accent2:#1E8C86;--mark:#C0392B;--warn:#B7791F;--chip:#E8F4F3;--track:#E6EAF0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171E;--surface:#1A212B;--fg:#E6EBF1;--sub:#9AA6B5;--line:#2C3643;--accent:#8DB4E8;--accent2:#4FD1C5;--mark:#FF7A6B;--warn:#F6C35B;--chip:#1D3433;--track:#2A333F}}
+:root[data-theme="dark"]{--bg:#12171E;--surface:#1A212B;--fg:#E6EBF1;--sub:#9AA6B5;--line:#2C3643;--accent:#8DB4E8;--accent2:#4FD1C5;--mark:#FF7A6B;--warn:#F6C35B;--chip:#1D3433;--track:#2A333F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:28px 16px 96px}
+.chip{display:inline-block;background:var(--chip);color:var(--accent2);font-weight:700;font-size:12px;padding:2px 12px;border-radius:999px}
+h1{font-size:clamp(22px,4.5vw,30px);margin:10px 0 6px;line-height:1.3}
+.lead{color:var(--sub);margin:0 0 20px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+h2{font-size:16px;margin:0 0 4px;color:var(--accent)}
+.card>p.sub{margin:0 0 10px;font-size:13px;color:var(--sub)}
+.roles{display:flex;flex-wrap:wrap;gap:8px}
+.roles label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;background:var(--bg)}
+.roles label:has(input:checked){border-color:var(--accent2);background:var(--chip);color:var(--accent2);font-weight:700}
+.roles input{accent-color:var(--accent2);width:16px;height:16px;margin:0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sec-h .cnt{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+ul.items{list-style:none;margin:8px 0 0;padding:0}
+ul.items li{border-top:1px solid var(--line)}
+ul.items li:first-child{border-top:none}
+ul.items label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:15px}
+ul.items input{accent-color:var(--accent2);width:20px;height:20px;flex:0 0 auto;margin:3px 0 0}
+ul.items input:checked+span{color:var(--sub)}
+.result{border:2px solid var(--accent);scroll-margin-top:16px}
+.score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
+.score b{font-size:40px;line-height:1.1;color:var(--accent2);font-variant-numeric:tabular-nums}
+.score span{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+.level{font-weight:700;margin:6px 0 12px}
+.level.lv0{color:var(--mark)}.level.lv1{color:var(--warn)}.level.lv2{color:var(--accent)}.level.lv3{color:var(--accent2)}
+.bars{display:grid;gap:8px;margin:0 0 6px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+h3{font-size:15px;margin:18px 0 6px}
+.todo{margin:0;padding:0;list-style:none}
+.todo li{border-left:4px solid var(--mark);background:var(--bg);padding:8px 12px;margin:0 0 8px;border-radius:0 8px 8px 0}
+.todo .who{display:inline-block;font-size:11.5px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:1px}
+.todo .q{font-weight:700;font-size:14.5px}
+.todo .a{display:block;font-size:13.5px;color:var(--sub);margin-top:2px}
+.done-msg{margin:12px 0 0;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.copied{font-size:13px;color:var(--accent2);align-self:center}
+textarea.fallback{width:100%;height:9em;margin-top:8px;font:inherit;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.note{margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--accent2);background:var(--surface);font-size:13.5px;color:var(--sub)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 16px;display:flex;justify-content:center;gap:14px;align-items:center;font-size:14px;z-index:5}
+.dock b{color:var(--accent2);font-variant-numeric:tabular-nums}
+.dock a{color:var(--accent)}
+footer{margin-top:28px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+footer a{color:var(--accent)}
+[hidden]{display:none!important}
+@media print{.dock,.btns,.roles-card{display:none}main{padding-bottom:0}}
+</style>
+</head>
+<body>
+<main>
+<span class="chip">AI教科書 基本編 第9章</span>
+<h1>AIセキュリティ対策 診断</h1>
+<p class="lead">記事の「対策チェックリスト」を、チェックするだけの診断にしました。できている項目にチェックを入れると、達成度と、まだできていない項目の「次の一手」が出ます。チェックした内容はこのブラウザの中だけで処理され、どこにも送信されません。</p>
+
+<div class="card roles-card">
+  <h2>あなたの立場</h2>
+  <p class="sub">当てはまるものをすべて選んでください。選んだ立場の項目だけで診断します。</p>
+  <div class="roles" id="roles"></div>
+</div>
+
+<div id="sections"></div>
+
+<div class="note">この診断は、記事のチェックリストに沿った簡易な自己点検です。セキュリティ監査の代わりにはなりません。正式なルールは、自社の承認済みの規程を確認してください。</div>
+
+<div class="card result" id="result" aria-live="polite">
+  <h2>診断結果</h2>
+  <div class="score"><b id="pct">0%</b><span id="frac">0 / 0 項目</span></div>
+  <p class="level" id="level"></p>
+  <div class="bars" id="bars"></div>
+  <div id="todo-wrap">
+    <h3>まだできていない項目と次の一手</h3>
+    <ul class="todo" id="todo"></ul>
+  </div>
+  <p class="done-msg" id="done-msg" hidden>選んだ立場の項目は、すべてできています。新しいツールや連携を入れたとき、担当者が替わったときに、もう一度チェックしてみてください。</p>
+  <div class="btns">
+    <button type="button" class="primary" id="copy">結果をコピー</button>
+    <button type="button" id="clear">チェックをすべて外す</button>
+    <span class="copied" id="copied" hidden>コピーしました</span>
+  </div>
+  <textarea class="fallback" id="fallback" readonly hidden aria-label="コピー用の結果"></textarea>
+</div>
+
+<footer>出典：「ビジネスパーソンのためのAI教科書」基本編 第9章（note）<br>
+<a href="https://note.com/humble_holly2672/n/nbb7f5d7f28b7" target="_blank" rel="noopener">← 記事に戻る：生成AIのセキュリティ対策</a><br>
+<a href="./">第8章のツール：AI導入 ROI計算機</a></footer>
+</main>
+
+<div class="dock"><span>達成 <b id="dock-n">0 / 0</b></span><a href="#result">結果を見る ↓</a></div>
+
+<script>
+(function(){
+  var ROLES=[
+    {id:'user',name:'利用者',full:'利用者（全社員）',items:[
+      ['会社が認めたAIツール・アカウントだけを使っている','無料・個人向けのサービスは、入力が学習に使われる設定のことがあります。会社が認めたツールとアカウントを確かめ、それ以外では業務の情報を扱わないようにしましょう。'],
+      ['入力禁止情報（個人情報・機密・認証情報）を理解している','顧客の氏名や連絡先、未公開の業績、パスワードやAPIキーなどは入力しないのが基本です。迷ったら、自社の規程で情報の区分を確認しましょう。'],
+      ['AIの出力の事実・数字・出典を確認してから使っている','数字・固有名詞・引用・URLは、原典や別の手段で確かめます。AIに「本当に正しい？」と聞き直しても、確認にはなりません。'],
+      ['共有リンクの公開範囲を確認している','会話の共有リンクを公開設定にすると、検索エンジンに載ることがあります。共有する前に範囲を確かめ、不要になったリンクは削除しましょう。'],
+      ['送金や重要な依頼は、声や映像だけで信じず別経路で確認している','上司や取引先の声・顔をまねた詐欺が実際に起きています。送金、振込先の変更、パスワードの再設定などは、別の連絡手段で確認することをルールにしましょう。'],
+      ['AIに与えた連携・権限を把握している','メールやファイルへの連携は、AIが読んだ外部の文章に仕込まれた指示（プロンプトインジェクション）で悪用されることがあります。使っていない連携は外しましょう。']]},
+    {id:'admin',name:'管理者',full:'管理者（情報システム・管理部門）',items:[
+      ['法人契約で学習利用なし・データ保持期間を確認している','契約書や管理画面で、入力を学習に使わないこと、会話の保存期間と保存場所を確かめます。プランや契約によって違うので、ツールごとに確認しましょう。'],
+      ['SSO・多要素認証、利用者の追加削除を管理している','退職や異動のあとにアカウントが残らないよう、人事の手続きとアカウントの追加・削除をつなげておきましょう。'],
+      ['利用ログを取得し、定期的に確認している','監査ログを取れる設定にし、確認する担当と頻度を決めます。何かあったときに「誰が何を入力したか」をたどれるようにしておきましょう。'],
+      ['社内ガイドラインを整備し（10-5）、研修を行っている','入力禁止情報や確認のルールは、書くだけでなく研修で伝えます。ガイドラインの作り方は第10章（10-5）にまとめています。'],
+      ['無断で使われているAIツール（シャドーAI）を把握している','禁止するだけでは、見えないところで使われがちです。認めたツールを用意したうえで、通信ログなどで実態をつかみましょう。'],
+      ['コネクタ・MCPサーバー・プラグインを審査・許可制にしている','外部とつながる部品は、改ざんされたものや悪意あるものが混じる可能性があります。入手元を確認し、許可したものだけを使えるようにしましょう。']]},
+    {id:'dev',name:'開発者',full:'開発者（AIシステムを作る人）',items:[
+      ['OWASP Top 10 for LLMを踏まえて設計している','OWASPが公開しているLLMアプリの主要リスクを、設計レビューのチェック項目に入れておきましょう。'],
+      ['エージェントの権限を最小にし、重要操作に承認を挟んでいる','不要な権限は、悪用や誤動作のときの被害を大きくします。削除・送信・送金などの重要な操作は、人が承認してから実行する作りにしましょう。'],
+      ['AIの出力を信頼できない入力として扱っている','AIの出力をそのままHTMLやSQLとして実行すると、脆弱性になります。外部からの入力と同じように、検証して無害化しましょう。'],
+      ['秘密情報をプロンプトやコードに埋め込んでいない','システムプロンプトの中身は引き出されることがある前提で考えます。APIキーなどの秘密は、シークレット管理の仕組みに置きましょう。'],
+      ['評価（Eval）とレッドチーミング（攻撃テスト）を実施している','公開する前と、モデルやプロンプトを変えたときに、品質の評価と攻撃のテストを行いましょう。'],
+      ['利用量・費用の上限とアラートを設定している','大量・長大なリクエストで費用が膨らんだり、サービスが止まったりします。利用量の制限と予算のアラートを設定しましょう。']]}
+  ];
+  var KEY='aikyokasho-ch9-check-v1';
+  var state={roles:{user:true,admin:false,dev:false},checked:{}};
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.roles&&s.checked)state=s;}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function el(tag,attrs,text){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+
+  var rolesBox=$('roles'),secs=$('sections');
+  ROLES.forEach(function(r){
+    var lb=el('label',{});var cb=el('input',{type:'checkbox','data-role':r.id});cb.checked=!!state.roles[r.id];
+    lb.appendChild(cb);lb.appendChild(document.createTextNode(r.full));rolesBox.appendChild(lb);
+    var card=el('section',{'class':'card',id:'sec-'+r.id});
+    var h=el('div',{'class':'sec-h'});h.appendChild(el('h2',{},r.full));h.appendChild(el('span',{'class':'cnt',id:'cnt-'+r.id}));card.appendChild(h);
+    var ul=el('ul',{'class':'items'});
+    r.items.forEach(function(it,i){
+      var key=r.id+i,li=el('li',{}),l=el('label',{}),c=el('input',{type:'checkbox','data-key':key});
+      c.checked=!!state.checked[key];l.appendChild(c);l.appendChild(el('span',{},it[0]));li.appendChild(l);ul.appendChild(li);
+    });
+    card.appendChild(ul);secs.appendChild(card);
+  });
+
+  function update(){
+    var total=0,done=0,bars=$('bars'),todo=$('todo'),lines=[];
+    bars.innerHTML='';todo.innerHTML='';
+    ROLES.forEach(function(r){
+      var on=!!state.roles[r.id];$('sec-'+r.id).hidden=!on;
+      var d=0;r.items.forEach(function(it,i){if(state.checked[r.id+i])d++;});
+      $('cnt-'+r.id).textContent=d+' / '+r.items.length;
+      if(!on)return;
+      total+=r.items.length;done+=d;
+      var b=el('div',{'class':'bar'});b.appendChild(el('span',{},r.name));
+      var t=el('span',{'class':'t'}),fill=el('i',{});fill.style.width=Math.round(d/r.items.length*100)+'%';t.appendChild(fill);b.appendChild(t);
+      b.appendChild(el('span',{'class':'n'},d+' / '+r.items.length));bars.appendChild(b);
+      lines.push('■'+r.full+'　'+d+' / '+r.items.length);
+      r.items.forEach(function(it,i){
+        if(state.checked[r.id+i])return;
+        var li=el('li',{});li.appendChild(el('span',{'class':'who'},r.name));li.appendChild(el('span',{'class':'q'},it[0]));
+        li.appendChild(el('span',{'class':'a'},it[1]));todo.appendChild(li);
+        lines.push('　□ '+it[0]);
+      });
+    });
+    var pct=total?Math.round(done/total*100):0;
+    $('pct').textContent=total?pct+'%':'-';
+    $('frac').textContent=done+' / '+total+' 項目';
+    $('dock-n').textContent=done+' / '+total;
+    var lv=$('level'),msg,cls;
+    if(!total){msg='立場を1つ以上選んでください。';cls='lv0';}
+    else if(done===total){msg='すべてできています。';cls='lv3';}
+    else if(pct>=67){msg='おおむねできています。残りの項目を埋めましょう。';cls='lv2';}
+    else if(pct>=34){msg='基本の対策に抜けがあります。下の項目から手をつけましょう。';cls='lv1';}
+    else{msg='対策はこれからです。まずは下の項目を1つずつ進めましょう。';cls='lv0';}
+    lv.textContent=msg;lv.className='level '+cls;
+    $('todo-wrap').hidden=!total||done===total;
+    $('done-msg').hidden=!(total&&done===total);
+    update.text='AIセキュリティ対策 診断（AI教科書 基本編 第9章）\n達成：'+done+' / '+total+' 項目（'+(total?pct+'%':'-')+'）\n'+lines.join('\n')+'\n'+location.href.split('#')[0];
+  }
+
+  rolesBox.addEventListener('change',function(e){var r=e.target.getAttribute('data-role');if(!r)return;state.roles[r]=e.target.checked;save();update();});
+  secs.addEventListener('change',function(e){var k=e.target.getAttribute('data-key');if(!k)return;state.checked[k]=e.target.checked;save();update();});
+  $('clear').addEventListener('click',function(){state.checked={};secs.querySelectorAll('input[data-key]').forEach(function(c){c.checked=false;});save();update();});
+  $('copy').addEventListener('click',function(){
+    var t=update.text,ok=$('copied'),fb=$('fallback');
+    function shown(){ok.hidden=false;setTimeout(function(){ok.hidden=true;},2000);}
+    function fallback(){fb.value=t;fb.hidden=false;fb.focus();fb.select();}
+    try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(shown,fallback);}else fallback();}catch(e){fallback();}
+  });
+  update();
+})();
+</script>
+</body>
+</html>
