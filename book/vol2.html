@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中巻「AI活用編」｜AI時代のシステム開発術</title>
+<meta name="description" content="AI時代のシステム開発術 中巻（第2部・第3部・第4部）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--paper:#FFFFFF;--fg:#22262B;--sub:#5F6670;--line:#DEDAD0;--soft:#F1EEE6;--link:#1F5FA8;--ai:#0F7C6B;--aibg:#EAF5F2;--warn:#B4233C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171B;--paper:#1B1F24;--fg:#E7E9EC;--sub:#A2A9B2;--line:#2F353D;--soft:#232830;--link:#8DB4E8;--ai:#4FD1C5;--aibg:#173230;--warn:#FF7A8A}}
+:root[data-theme="dark"]{--bg:#14171B;--paper:#1B1F24;--fg:#E7E9EC;--sub:#A2A9B2;--line:#2F353D;--soft:#232830;--link:#8DB4E8;--ai:#4FD1C5;--aibg:#173230;--warn:#FF7A8A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;line-height:1.8;-webkit-text-size-adjust:100%}
+a{color:var(--link)}
+
+/* 上部バー */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-size:14px}
+.topbar .home{font-weight:700;color:var(--fg);text-decoration:none}
+.topbar .vol{color:var(--sub)}
+.toc-toggle{margin-left:auto;display:none;font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--fg);cursor:pointer}
+
+/* レイアウト */
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.side{position:sticky;top:45px;height:calc(100vh - 45px);overflow:auto;padding:20px 12px 40px 16px;border-right:1px solid var(--line);font-size:13px;line-height:1.5}
+.side ul{list-style:none;margin:0;padding:0}
+.side-h{font-weight:900;margin:0 0 8px;color:var(--sub);font-size:12px;letter-spacing:.1em}
+.side .sp>a{display:block;font-weight:900;color:var(--fg);text-decoration:none;border-left:4px solid var(--c);padding:4px 8px;margin:14px 0 4px}
+.side .sc a{display:block;color:var(--fg);font-weight:700;text-decoration:none;padding:6px 8px 2px}
+.side .ss a{display:flex;gap:8px;color:var(--fg);text-decoration:none;padding:3px 8px 3px 16px;border-radius:4px}
+.side .ss a b{flex:none;min-width:2.8em;font-variant-numeric:tabular-nums;color:var(--sub)}
+.side .ss.todo a{color:var(--sub);opacity:.7}
+.side a:hover{background:var(--soft)}
+.side a.on{background:var(--soft);font-weight:700}
+
+/* 本文 */
+.book{padding:0 clamp(16px,4vw,56px) 64px;min-width:0}
+.vol-cover{margin:28px 0 8px;padding:40px clamp(20px,4vw,48px);background:var(--paper);border:1px solid var(--line);border-left:14px solid var(--c);border-radius:6px}
+.vol-cover .series{margin:0;color:var(--sub);font-size:14px;font-weight:700}
+.vol-cover h1{margin:6px 0 10px;font-size:clamp(30px,6vw,48px);line-height:1.2;font-weight:900}
+.vol-cover h1 span{font-size:.6em;margin-left:.3em}
+.vol-cover .range,.vol-cover .count{margin:4px 0;color:var(--sub);font-size:14px}
+
+.part{margin:56px 0 20px;background:var(--c);color:#fff;border-radius:6px;padding:36px clamp(20px,4vw,40px)}
+.part h2{margin:0;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.35}
+.part p{margin:10px 0 0;font-size:14px;opacity:.92}
+
+.chapter{margin:40px 0 16px;padding:24px clamp(18px,3vw,32px);background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:6px}
+.chapter h2{margin:0 0 8px;font-size:clamp(20px,3.4vw,26px);font-weight:900;line-height:1.4}
+.chapter.bare{border-top-width:1px;border-left:6px solid var(--c)}
+.aim{margin:0;font-size:15px}
+.aim span{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);padding:1px 10px;border-radius:999px;margin-right:8px;vertical-align:2px}
+.ch-toc{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px;font-size:14px}
+.ch-toc a{display:flex;gap:10px;text-decoration:none;color:var(--fg)}
+.ch-toc b{color:var(--c);min-width:2.8em;font-variant-numeric:tabular-nums}
+
+.sec{margin:24px 0;padding:32px clamp(18px,4vw,48px) 36px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;border-bottom:3px solid var(--c);padding-bottom:14px;margin-bottom:24px}
+.sno{grid-row:span 2;font-weight:900;font-size:clamp(26px,5vw,38px);color:#fff;background:var(--c);border-radius:6px;padding:4px 14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.sec-head h2{margin:0;font-size:clamp(19px,3.2vw,25px);line-height:1.45;font-weight:900}
+.sn{font-size:12px;color:var(--sub)}
+.sec.todo{padding-bottom:24px;background:transparent;border-style:dashed}
+.sec.todo .sec-head{border-bottom-style:dashed;margin-bottom:8px;opacity:.75}
+.wip{margin:0;color:var(--sub);font-size:14px}
+
+.prose{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;line-height:2;max-width:42em}
+.prose p{margin:0 0 1em}
+.prose h3{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:19px;line-height:1.5;margin:2em 0 .7em;padding-left:12px;border-left:5px solid var(--c)}
+.prose h4{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:17px;margin:1.6em 0 .5em}
+.prose strong{font-family:"Noto Sans JP",system-ui,sans-serif;font-weight:700;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--c) 22%,transparent) 62%)}
+.prose ul,.prose ol{padding-left:1.5em;margin:0 0 1em}
+.prose li{margin:.2em 0}
+.prose code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+
+/* 定型の囲み */
+.box{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:15.5px;line-height:1.85;border-radius:8px;padding:16px 20px;margin:1.6em 0}
+.box h3{border:0;padding:0;margin:0 0 .5em;font-size:16px;color:var(--c)}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.learn{border:2px solid var(--c)}
+.learn h3::before{content:"📘 "}
+.recap{background:var(--soft);font-size:14.5px}
+.recap h3{color:var(--sub)}
+.ai{background:var(--aibg);border-left:6px solid var(--ai)}
+.ai h3{color:var(--ai);display:flex;align-items:center;gap:8px}
+.ai-badge{font-size:11px;font-weight:900;color:#fff;background:var(--ai);border-radius:4px;padding:1px 6px}
+.terms{border:1px solid var(--line);background:var(--paper)}
+.terms ul{list-style:none;padding:0}
+.terms li{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);gap:4px 16px;padding:6px 0;border-top:1px dashed var(--line)}
+.terms li:first-child{border-top:0}
+.terms dfn{font-style:normal;font-weight:700;color:var(--c)}
+.summary{background:var(--soft);border-top:3px solid var(--c)}
+.quiz{border:2px dashed var(--c)}
+.quiz h3::before{content:"✎ "}
+
+/* 図 */
+.fig{margin:1.8em 0;max-width:none}
+.fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.fig figcaption{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:13.5px;color:var(--sub);margin-top:8px;display:flex;gap:10px;align-items:baseline}
+.fno{flex:none;font-weight:700;color:var(--c)}
+
+/* 表（付録） */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:"Noto Sans JP",system-ui,sans-serif;font-size:14px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.appendix p{font-size:15px}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin:48px 0 0;font-size:14px;flex-wrap:wrap}
+
+/* 表紙 */
+.cover{max-width:1040px;margin:0 auto;padding:56px 16px 64px}
+.cover .series{margin:0;color:var(--sub);font-weight:700;font-size:14px}
+.cover h1{font-size:clamp(32px,7vw,56px);line-height:1.2;margin:8px 0 16px;font-weight:900}
+.cover .lead{font-size:16px;max-width:40em}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,#1F5FA8)}
+.prog{max-width:420px;margin:20px 0 32px}
+.prog p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.vcard{display:block;text-decoration:none;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--c);border-radius:8px;padding:22px 22px 18px;transition:transform .15s,box-shadow .15s}
+.vcard:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.vl{font-size:13px;font-weight:700;color:var(--c)}
+.vcard h2{margin:2px 0 10px;font-size:28px;font-weight:900}
+.vcard ul{list-style:none;padding:0;margin:0 0 12px;font-size:14px}
+.vcard li{border-left:4px solid var(--c);padding-left:8px;margin:4px 0}
+.who{font-size:13px;color:var(--sub);margin:0 0 12px}
+.cnt{font-size:12px;color:var(--sub);margin:6px 0 0}
+.cover .note{margin-top:28px;font-size:13px;color:var(--sub)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc-toggle{display:block}
+  .side{display:none;position:fixed;top:45px;left:0;right:0;bottom:0;height:auto;z-index:15;background:var(--paper);border:0}
+  .side.open{display:block}
+  .prose{font-size:16px;line-height:1.95}
+  .terms li{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  .topbar,.side,.pager{display:none}
+  .layout{display:block}
+  .sec,.chapter,.part{break-inside:auto;border:0}
+  .part,.chapter{break-before:page}
+  .sec{break-before:page}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar"><a class="home" href="index.html">AI時代のシステム開発術</a><span class="vol">中巻「AI活用編」</span><button class="toc-toggle" type="button" aria-label="目次を開く">目次</button></div><div class="layout"><aside class="side"><nav><p class="side-h">目次</p><ul><li class="sp" style="--c:#0F7C6B"><a href="#p2">第2部　AI活用の基礎と最新手法</a><ul><li class="sc"><a href="#p2c0">第8章　生成AIの基礎知識</a></li><li class="ss todo"><a href="#s8-1"><b>8-1</b>大規模言語モデル（LLM）のしくみをざっくり理解する</a></li><li class="ss todo"><a href="#s8-2"><b>8-2</b>AIの得意・不得意とハルシネーション</a></li><li class="ss todo"><a href="#s8-3"><b>8-3</b>プロンプトの基本</a></li><li class="ss todo"><a href="#s8-4"><b>8-4</b>開発向けAIツールの地図：チャット、コード補完、コーディングエージェント</a></li><li class="sc"><a href="#p2c1">第9章　AI時代の開発手法（どう作るか）</a></li><li class="ss todo"><a href="#s9-1"><b>9-1</b>AIペアプログラミングと人・AIの役割分担</a></li><li class="ss todo"><a href="#s9-2"><b>9-2</b>バイブコーディング（Vibe Coding）：対話だけで高速に作る、PoCと個人開発の作法</a></li><li class="ss todo"><a href="#s9-3"><b>9-3</b>仕様駆動開発（SDD）：AIに渡す「仕様」の書き方</a></li><li class="ss todo"><a href="#s9-4"><b>9-4</b>AI時代のテスト駆動開発（TDD）：先にテストを書いてAIに実装させる</a></li><li class="ss todo"><a href="#s9-5"><b>9-5</b>コンテキストエンジニアリング：AIに与える文脈を設計する</a></li><li class="sc"><a href="#p2c2">第10章　AIシステムの技術とアーキテクチャ（何で作るか）</a></li><li class="ss todo"><a href="#s10-1"><b>10-1</b>エージェント型ワークフロー：AIが計画・実行・修正を回すしくみ</a></li><li class="ss todo"><a href="#s10-2"><b>10-2</b>MCP（Model Context Protocol）：AIと業務ツールをつなぐ共通規格</a></li><li class="ss todo"><a href="#s10-3"><b>10-3</b>A2A（Agent-to-Agent）：エージェント同士が協調するしくみ</a></li><li class="ss todo"><a href="#s10-4"><b>10-4</b>LLMとSLMの使い分け：大きなモデルと小さなモデル</a></li></ul></li><li class="sp" style="--c:#C2571A"><a href="#p3">第3部　工程別のAI活用</a><ul><li class="sc"><a href="#p3c0">第11章　企画・要件定義×AI（第2章に対応）</a></li><li class="ss todo"><a href="#s11-1"><b>11-1</b>業務ヒアリングと議事録の整理</a></li><li class="ss todo"><a href="#s11-2"><b>11-2</b>要件の洗い出しと抜け漏れチェック</a></li><li class="ss todo"><a href="#s11-3"><b>11-3</b>動くプロトタイプで要件を確かめる</a></li><li class="sc"><a href="#p3c1">第12章　設計×AI（第3章に対応）</a></li><li class="ss todo"><a href="#s12-1"><b>12-1</b>アーキテクチャ案の比較検討</a></li><li class="ss todo"><a href="#s12-2"><b>12-2</b>データベース・API設計のたたき台を作る</a></li><li class="ss todo"><a href="#s12-3"><b>12-3</b>設計レビューにAIを使う</a></li><li class="sc"><a href="#p3c2">第13章　実装×AI（第4章に対応）</a></li><li class="ss todo"><a href="#s13-1"><b>13-1</b>コード生成の実践：小さく頼んで確かめる</a></li><li class="ss todo"><a href="#s13-2"><b>13-2</b>既存コードの読解とリファクタリング</a></li><li class="ss todo"><a href="#s13-3"><b>13-3</b>AIが書いたコードをレビューする</a></li><li class="sc"><a href="#p3c3">第14章　テスト×AI（第5章に対応）</a></li><li class="ss todo"><a href="#s14-1"><b>14-1</b>テストケースの洗い出し</a></li><li class="ss todo"><a href="#s14-2"><b>14-2</b>テストコードの自動作成</a></li><li class="ss todo"><a href="#s14-3"><b>14-3</b>バグ調査とデバッグ</a></li><li class="sc"><a href="#p3c4">第15章　運用・保守×AI（第6章に対応）</a></li><li class="ss todo"><a href="#s15-1"><b>15-1</b>ログ解析と障害対応</a></li><li class="ss todo"><a href="#s15-2"><b>15-2</b>ドキュメントの自動生成と最新化</a></li><li class="ss todo"><a href="#s15-3"><b>15-3</b>レガシーシステムの読解と移行</a></li><li class="sc"><a href="#p3c5">第16章　プロジェクト管理×AI（第7章に対応）</a></li><li class="ss todo"><a href="#s16-1"><b>16-1</b>AI前提の見積もりと計画</a></li><li class="ss todo"><a href="#s16-2"><b>16-2</b>進捗・課題管理の効率化</a></li><li class="ss todo"><a href="#s16-3"><b>16-3</b>AIを前提にしたチームの組み方</a></li></ul></li><li class="sp" style="--c:#6B4FA0"><a href="#p4">第4部　AI時代の品質・リスクとこれから</a><ul><li class="sc"><a href="#p4c0">第17章　AIシステムの品質と運用（どう守るか）</a></li><li class="ss todo"><a href="#s17-1"><b>17-1</b>Evals（AI評価基盤）：AIの出力品質を測り、デグレを防ぐ</a></li><li class="ss todo"><a href="#s17-2"><b>17-2</b>LLMOps・AgentOps：AI特有の運用管理</a></li><li class="ss todo"><a href="#s17-3"><b>17-3</b>ガードレール：AIの暴走や情報漏えいを止める</a></li><li class="sc"><a href="#p4c1">第18章　AI活用のリスクとガバナンス</a></li><li class="ss todo"><a href="#s18-1"><b>18-1</b>AI利用時のセキュリティと情報漏えい</a></li><li class="ss todo"><a href="#s18-2"><b>18-2</b>著作権・ライセンスの考え方</a></li><li class="ss todo"><a href="#s18-3"><b>18-3</b>品質の責任と社内ルールづくり</a></li><li class="sc"><a href="#p4c2">第19章　これからのエンジニアと開発組織（誰が作るか）</a></li><li class="ss todo"><a href="#s19-1"><b>19-1</b>エンジニアの役割の変化と求められるスキル</a></li><li class="ss todo"><a href="#s19-2"><b>19-2</b>プロダクトエンジニア：作る人から成果に責任を持つ人へ</a></li><li class="ss todo"><a href="#s19-3"><b>19-3</b>FDE（現場実装型エンジニア）：現場に入り込んでAIを実装する</a></li><li class="ss todo"><a href="#s19-4"><b>19-4</b>AIネイティブ・エンジニアリング：AI前提で組み直す開発組織</a></li></ul></li></ul></nav></aside><main class="book"><header class="vol-cover" style="--c:#0F7C6B"><p class="series">AI時代のシステム開発術</p><h1>中巻<span>「AI活用編」</span></h1><p class="range">第2部＋第3部＋第4部　／　こんな人に：すぐにAIを開発に使いたい人</p><p class="count">執筆済み 0 / 41 節・図解 0 点</p></header><header class="part" id="p2" style="--c:#0F7C6B"><div class="part-in"><h2>第2部　AI活用の基礎と最新手法</h2></div></header>
+<div class="chapter" id="p2c0" style="--c:#0F7C6B"><h2>第8章　生成AIの基礎知識</h2><p class="aim"><span>この章の狙い</span>生成AIのしくみと限界を知り、「何を任せてよいか」を自分で判断できるようになる。</p><ol class="ch-toc"><li><a href="#s8-1"><b>8-1</b>大規模言語モデル（LLM）のしくみをざっくり理解する</a></li><li><a href="#s8-2"><b>8-2</b>AIの得意・不得意とハルシネーション</a></li><li><a href="#s8-3"><b>8-3</b>プロンプトの基本</a></li><li><a href="#s8-4"><b>8-4</b>開発向けAIツールの地図：チャット、コード補完、コーディングエージェント</a></li></ol></div>
+<section class="sec todo" id="s8-1" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">8-1</span><h2>大規模言語モデル（LLM）のしくみをざっくり理解する</h2><span class="sn">全85回中 第32回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s8-2" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">8-2</span><h2>AIの得意・不得意とハルシネーション</h2><span class="sn">全85回中 第33回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s8-3" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">8-3</span><h2>プロンプトの基本</h2><span class="sn">全85回中 第34回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s8-4" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">8-4</span><h2>開発向けAIツールの地図：チャット、コード補完、コーディングエージェント</h2><span class="sn">全85回中 第35回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p2c1" style="--c:#0F7C6B"><h2>第9章　AI時代の開発手法（どう作るか）</h2><p class="aim"><span>この章の狙い</span>AIと協働して作るための代表的な開発手法を知り、目的に応じて使い分けられるようになる。</p><ol class="ch-toc"><li><a href="#s9-1"><b>9-1</b>AIペアプログラミングと人・AIの役割分担</a></li><li><a href="#s9-2"><b>9-2</b>バイブコーディング（Vibe Coding）：対話だけで高速に作る、PoCと個人開発の作法</a></li><li><a href="#s9-3"><b>9-3</b>仕様駆動開発（SDD）：AIに渡す「仕様」の書き方</a></li><li><a href="#s9-4"><b>9-4</b>AI時代のテスト駆動開発（TDD）：先にテストを書いてAIに実装させる</a></li><li><a href="#s9-5"><b>9-5</b>コンテキストエンジニアリング：AIに与える文脈を設計する</a></li></ol></div>
+<section class="sec todo" id="s9-1" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">9-1</span><h2>AIペアプログラミングと人・AIの役割分担</h2><span class="sn">全85回中 第36回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s9-2" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">9-2</span><h2>バイブコーディング（Vibe Coding）：対話だけで高速に作る、PoCと個人開発の作法</h2><span class="sn">全85回中 第37回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s9-3" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">9-3</span><h2>仕様駆動開発（SDD）：AIに渡す「仕様」の書き方</h2><span class="sn">全85回中 第38回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s9-4" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">9-4</span><h2>AI時代のテスト駆動開発（TDD）：先にテストを書いてAIに実装させる</h2><span class="sn">全85回中 第39回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s9-5" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">9-5</span><h2>コンテキストエンジニアリング：AIに与える文脈を設計する</h2><span class="sn">全85回中 第40回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p2c2" style="--c:#0F7C6B"><h2>第10章　AIシステムの技術とアーキテクチャ（何で作るか）</h2><p class="aim"><span>この章の狙い</span>AIを組み込んだシステムを支える新しい技術要素を理解し、構成を選べるようになる。</p><ol class="ch-toc"><li><a href="#s10-1"><b>10-1</b>エージェント型ワークフロー：AIが計画・実行・修正を回すしくみ</a></li><li><a href="#s10-2"><b>10-2</b>MCP（Model Context Protocol）：AIと業務ツールをつなぐ共通規格</a></li><li><a href="#s10-3"><b>10-3</b>A2A（Agent-to-Agent）：エージェント同士が協調するしくみ</a></li><li><a href="#s10-4"><b>10-4</b>LLMとSLMの使い分け：大きなモデルと小さなモデル</a></li></ol></div>
+<section class="sec todo" id="s10-1" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">10-1</span><h2>エージェント型ワークフロー：AIが計画・実行・修正を回すしくみ</h2><span class="sn">全85回中 第41回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s10-2" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">10-2</span><h2>MCP（Model Context Protocol）：AIと業務ツールをつなぐ共通規格</h2><span class="sn">全85回中 第42回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s10-3" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">10-3</span><h2>A2A（Agent-to-Agent）：エージェント同士が協調するしくみ</h2><span class="sn">全85回中 第43回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s10-4" style="--c:#0F7C6B"><div class="sec-head"><span class="sno">10-4</span><h2>LLMとSLMの使い分け：大きなモデルと小さなモデル</h2><span class="sn">全85回中 第44回</span></div><p class="wip">この節は執筆中です。</p></section>
+<header class="part" id="p3" style="--c:#C2571A"><div class="part-in"><h2>第3部　工程別のAI活用</h2></div></header>
+<div class="chapter" id="p3c0" style="--c:#C2571A"><h2>第11章　企画・要件定義×AI（第2章に対応）</h2><p class="aim"><span>この章の狙い</span>AIを壁打ち相手にして、要件の抜け漏れを減らし合意までの時間を縮める。</p><ol class="ch-toc"><li><a href="#s11-1"><b>11-1</b>業務ヒアリングと議事録の整理</a></li><li><a href="#s11-2"><b>11-2</b>要件の洗い出しと抜け漏れチェック</a></li><li><a href="#s11-3"><b>11-3</b>動くプロトタイプで要件を確かめる</a></li></ol></div>
+<section class="sec todo" id="s11-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">11-1</span><h2>業務ヒアリングと議事録の整理</h2><span class="sn">全85回中 第45回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s11-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">11-2</span><h2>要件の洗い出しと抜け漏れチェック</h2><span class="sn">全85回中 第46回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s11-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">11-3</span><h2>動くプロトタイプで要件を確かめる</h2><span class="sn">全85回中 第47回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p3c1" style="--c:#C2571A"><h2>第12章　設計×AI（第3章に対応）</h2><p class="aim"><span>この章の狙い</span>設計のたたき台作りと比較検討をAIで速め、人は判断とレビューに集中する。</p><ol class="ch-toc"><li><a href="#s12-1"><b>12-1</b>アーキテクチャ案の比較検討</a></li><li><a href="#s12-2"><b>12-2</b>データベース・API設計のたたき台を作る</a></li><li><a href="#s12-3"><b>12-3</b>設計レビューにAIを使う</a></li></ol></div>
+<section class="sec todo" id="s12-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">12-1</span><h2>アーキテクチャ案の比較検討</h2><span class="sn">全85回中 第48回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s12-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">12-2</span><h2>データベース・API設計のたたき台を作る</h2><span class="sn">全85回中 第49回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s12-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">12-3</span><h2>設計レビューにAIを使う</h2><span class="sn">全85回中 第50回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p3c2" style="--c:#C2571A"><h2>第13章　実装×AI（第4章に対応）</h2><p class="aim"><span>この章の狙い</span>AIにコードを書かせ、読み解かせ、その品質を人が確かめる一連の流れを実践する。</p><ol class="ch-toc"><li><a href="#s13-1"><b>13-1</b>コード生成の実践：小さく頼んで確かめる</a></li><li><a href="#s13-2"><b>13-2</b>既存コードの読解とリファクタリング</a></li><li><a href="#s13-3"><b>13-3</b>AIが書いたコードをレビューする</a></li></ol></div>
+<section class="sec todo" id="s13-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">13-1</span><h2>コード生成の実践：小さく頼んで確かめる</h2><span class="sn">全85回中 第51回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s13-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">13-2</span><h2>既存コードの読解とリファクタリング</h2><span class="sn">全85回中 第52回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s13-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">13-3</span><h2>AIが書いたコードをレビューする</h2><span class="sn">全85回中 第53回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p3c3" style="--c:#C2571A"><h2>第14章　テスト×AI（第5章に対応）</h2><p class="aim"><span>この章の狙い</span>テストの作成とバグ調査をAIで加速し、テストを「AIの成果物を検証する安全網」として使う。</p><ol class="ch-toc"><li><a href="#s14-1"><b>14-1</b>テストケースの洗い出し</a></li><li><a href="#s14-2"><b>14-2</b>テストコードの自動作成</a></li><li><a href="#s14-3"><b>14-3</b>バグ調査とデバッグ</a></li></ol></div>
+<section class="sec todo" id="s14-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">14-1</span><h2>テストケースの洗い出し</h2><span class="sn">全85回中 第54回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s14-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">14-2</span><h2>テストコードの自動作成</h2><span class="sn">全85回中 第55回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s14-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">14-3</span><h2>バグ調査とデバッグ</h2><span class="sn">全85回中 第56回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p3c4" style="--c:#C2571A"><h2>第15章　運用・保守×AI（第6章に対応）</h2><p class="aim"><span>この章の狙い</span>障害対応・ドキュメント整備・古いシステムの移行という重い仕事をAIで軽くする。</p><ol class="ch-toc"><li><a href="#s15-1"><b>15-1</b>ログ解析と障害対応</a></li><li><a href="#s15-2"><b>15-2</b>ドキュメントの自動生成と最新化</a></li><li><a href="#s15-3"><b>15-3</b>レガシーシステムの読解と移行</a></li></ol></div>
+<section class="sec todo" id="s15-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">15-1</span><h2>ログ解析と障害対応</h2><span class="sn">全85回中 第57回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s15-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">15-2</span><h2>ドキュメントの自動生成と最新化</h2><span class="sn">全85回中 第58回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s15-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">15-3</span><h2>レガシーシステムの読解と移行</h2><span class="sn">全85回中 第59回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p3c5" style="--c:#C2571A"><h2>第16章　プロジェクト管理×AI（第7章に対応）</h2><p class="aim"><span>この章の狙い</span>AIが前提になったときの見積もり・計画・チーム編成の考え方を整理する。</p><ol class="ch-toc"><li><a href="#s16-1"><b>16-1</b>AI前提の見積もりと計画</a></li><li><a href="#s16-2"><b>16-2</b>進捗・課題管理の効率化</a></li><li><a href="#s16-3"><b>16-3</b>AIを前提にしたチームの組み方</a></li></ol></div>
+<section class="sec todo" id="s16-1" style="--c:#C2571A"><div class="sec-head"><span class="sno">16-1</span><h2>AI前提の見積もりと計画</h2><span class="sn">全85回中 第60回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s16-2" style="--c:#C2571A"><div class="sec-head"><span class="sno">16-2</span><h2>進捗・課題管理の効率化</h2><span class="sn">全85回中 第61回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s16-3" style="--c:#C2571A"><div class="sec-head"><span class="sno">16-3</span><h2>AIを前提にしたチームの組み方</h2><span class="sn">全85回中 第62回</span></div><p class="wip">この節は執筆中です。</p></section>
+<header class="part" id="p4" style="--c:#6B4FA0"><div class="part-in"><h2>第4部　AI時代の品質・リスクとこれから</h2></div></header>
+<div class="chapter" id="p4c0" style="--c:#6B4FA0"><h2>第17章　AIシステムの品質と運用（どう守るか）</h2><p class="aim"><span>この章の狙い</span>AIを組み込んだシステムの品質を測り、安全に動かし続けるための仕組みを理解する。</p><ol class="ch-toc"><li><a href="#s17-1"><b>17-1</b>Evals（AI評価基盤）：AIの出力品質を測り、デグレを防ぐ</a></li><li><a href="#s17-2"><b>17-2</b>LLMOps・AgentOps：AI特有の運用管理</a></li><li><a href="#s17-3"><b>17-3</b>ガードレール：AIの暴走や情報漏えいを止める</a></li></ol></div>
+<section class="sec todo" id="s17-1" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">17-1</span><h2>Evals（AI評価基盤）：AIの出力品質を測り、デグレを防ぐ</h2><span class="sn">全85回中 第63回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s17-2" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">17-2</span><h2>LLMOps・AgentOps：AI特有の運用管理</h2><span class="sn">全85回中 第64回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s17-3" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">17-3</span><h2>ガードレール：AIの暴走や情報漏えいを止める</h2><span class="sn">全85回中 第65回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p4c1" style="--c:#6B4FA0"><h2>第18章　AI活用のリスクとガバナンス</h2><p class="aim"><span>この章の狙い</span>AI活用で起きうる事故を知り、組織として安全に使うためのルールを作れるようになる。</p><ol class="ch-toc"><li><a href="#s18-1"><b>18-1</b>AI利用時のセキュリティと情報漏えい</a></li><li><a href="#s18-2"><b>18-2</b>著作権・ライセンスの考え方</a></li><li><a href="#s18-3"><b>18-3</b>品質の責任と社内ルールづくり</a></li></ol></div>
+<section class="sec todo" id="s18-1" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">18-1</span><h2>AI利用時のセキュリティと情報漏えい</h2><span class="sn">全85回中 第66回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s18-2" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">18-2</span><h2>著作権・ライセンスの考え方</h2><span class="sn">全85回中 第67回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s18-3" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">18-3</span><h2>品質の責任と社内ルールづくり</h2><span class="sn">全85回中 第68回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p4c2" style="--c:#6B4FA0"><h2>第19章　これからのエンジニアと開発組織（誰が作るか）</h2><p class="aim"><span>この章の狙い</span>AI時代に価値が上がる職種と組織のあり方を知り、自分のキャリアに引き寄せて考える。</p><ol class="ch-toc"><li><a href="#s19-1"><b>19-1</b>エンジニアの役割の変化と求められるスキル</a></li><li><a href="#s19-2"><b>19-2</b>プロダクトエンジニア：作る人から成果に責任を持つ人へ</a></li><li><a href="#s19-3"><b>19-3</b>FDE（現場実装型エンジニア）：現場に入り込んでAIを実装する</a></li><li><a href="#s19-4"><b>19-4</b>AIネイティブ・エンジニアリング：AI前提で組み直す開発組織</a></li></ol></div>
+<section class="sec todo" id="s19-1" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">19-1</span><h2>エンジニアの役割の変化と求められるスキル</h2><span class="sn">全85回中 第69回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s19-2" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">19-2</span><h2>プロダクトエンジニア：作る人から成果に責任を持つ人へ</h2><span class="sn">全85回中 第70回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s19-3" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">19-3</span><h2>FDE（現場実装型エンジニア）：現場に入り込んでAIを実装する</h2><span class="sn">全85回中 第71回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s19-4" style="--c:#6B4FA0"><div class="sec-head"><span class="sno">19-4</span><h2>AIネイティブ・エンジニアリング：AI前提で組み直す開発組織</h2><span class="sn">全85回中 第72回</span></div><p class="wip">この節は執筆中です。</p></section><nav class="pager"><a href="vol1.html">← 上巻「基本編」</a><a href="index.html">表紙へ</a><a href="vol3.html">下巻「実践編」 →</a></nav></main></div>
+<script>
+// 目次の現在位置をハイライト
+(function(){var links=document.querySelectorAll('.side a[href^="#s"]');if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a){a.classList.add('on');}}})},{rootMargin:'-10% 0px -80% 0px'});
+document.querySelectorAll('section.sec').forEach(function(s){io.observe(s)});
+var t=document.querySelector('.toc-toggle'),side=document.querySelector('.side');if(t&&side){t.addEventListener('click',function(){side.classList.toggle('open')});side.addEventListener('click',function(e){if(e.target.tagName==='A')side.classList.remove('open')})}
+})();
+</script>
+</body>
+</html>
