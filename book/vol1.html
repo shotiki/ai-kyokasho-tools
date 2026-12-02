@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上巻「基本編」｜AI時代のシステム開発術</title>
+<meta name="description" content="AI時代のシステム開発術 上巻（序章・第1部）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5F0;--paper:#FFFFFF;--fg:#22262B;--sub:#5F6670;--line:#DEDAD0;--soft:#F1EEE6;--link:#1F5FA8;--ai:#0F7C6B;--aibg:#EAF5F2;--warn:#B4233C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171B;--paper:#1B1F24;--fg:#E7E9EC;--sub:#A2A9B2;--line:#2F353D;--soft:#232830;--link:#8DB4E8;--ai:#4FD1C5;--aibg:#173230;--warn:#FF7A8A}}
+:root[data-theme="dark"]{--bg:#14171B;--paper:#1B1F24;--fg:#E7E9EC;--sub:#A2A9B2;--line:#2F353D;--soft:#232830;--link:#8DB4E8;--ai:#4FD1C5;--aibg:#173230;--warn:#FF7A8A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;line-height:1.8;-webkit-text-size-adjust:100%}
+a{color:var(--link)}
+
+/* 上部バー */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-size:14px}
+.topbar .home{font-weight:700;color:var(--fg);text-decoration:none}
+.topbar .vol{color:var(--sub)}
+.toc-toggle{margin-left:auto;display:none;font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--fg);cursor:pointer}
+
+/* レイアウト */
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1280px;margin:0 auto}
+.side{position:sticky;top:45px;height:calc(100vh - 45px);overflow:auto;padding:20px 12px 40px 16px;border-right:1px solid var(--line);font-size:13px;line-height:1.5}
+.side ul{list-style:none;margin:0;padding:0}
+.side-h{font-weight:900;margin:0 0 8px;color:var(--sub);font-size:12px;letter-spacing:.1em}
+.side .sp>a{display:block;font-weight:900;color:var(--fg);text-decoration:none;border-left:4px solid var(--c);padding:4px 8px;margin:14px 0 4px}
+.side .sc a{display:block;color:var(--fg);font-weight:700;text-decoration:none;padding:6px 8px 2px}
+.side .ss a{display:flex;gap:8px;color:var(--fg);text-decoration:none;padding:3px 8px 3px 16px;border-radius:4px}
+.side .ss a b{flex:none;min-width:2.8em;font-variant-numeric:tabular-nums;color:var(--sub)}
+.side .ss.todo a{color:var(--sub);opacity:.7}
+.side a:hover{background:var(--soft)}
+.side a.on{background:var(--soft);font-weight:700}
+
+/* 本文 */
+.book{padding:0 clamp(16px,4vw,56px) 64px;min-width:0}
+.vol-cover{margin:28px 0 8px;padding:40px clamp(20px,4vw,48px);background:var(--paper);border:1px solid var(--line);border-left:14px solid var(--c);border-radius:6px}
+.vol-cover .series{margin:0;color:var(--sub);font-size:14px;font-weight:700}
+.vol-cover h1{margin:6px 0 10px;font-size:clamp(30px,6vw,48px);line-height:1.2;font-weight:900}
+.vol-cover h1 span{font-size:.6em;margin-left:.3em}
+.vol-cover .range,.vol-cover .count{margin:4px 0;color:var(--sub);font-size:14px}
+
+.part{margin:56px 0 20px;background:var(--c);color:#fff;border-radius:6px;padding:36px clamp(20px,4vw,40px)}
+.part h2{margin:0;font-size:clamp(22px,4vw,30px);font-weight:900;line-height:1.35}
+.part p{margin:10px 0 0;font-size:14px;opacity:.92}
+
+.chapter{margin:40px 0 16px;padding:24px clamp(18px,3vw,32px);background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:6px}
+.chapter h2{margin:0 0 8px;font-size:clamp(20px,3.4vw,26px);font-weight:900;line-height:1.4}
+.chapter.bare{border-top-width:1px;border-left:6px solid var(--c)}
+.aim{margin:0;font-size:15px}
+.aim span{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);padding:1px 10px;border-radius:999px;margin-right:8px;vertical-align:2px}
+.ch-toc{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:4px;font-size:14px}
+.ch-toc a{display:flex;gap:10px;text-decoration:none;color:var(--fg)}
+.ch-toc b{color:var(--c);min-width:2.8em;font-variant-numeric:tabular-nums}
+
+.sec{margin:24px 0;padding:32px clamp(18px,4vw,48px) 36px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;border-bottom:3px solid var(--c);padding-bottom:14px;margin-bottom:24px}
+.sno{grid-row:span 2;font-weight:900;font-size:clamp(26px,5vw,38px);color:#fff;background:var(--c);border-radius:6px;padding:4px 14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.sec-head h2{margin:0;font-size:clamp(19px,3.2vw,25px);line-height:1.45;font-weight:900}
+.sn{font-size:12px;color:var(--sub)}
+.sec.todo{padding-bottom:24px;background:transparent;border-style:dashed}
+.sec.todo .sec-head{border-bottom-style:dashed;margin-bottom:8px;opacity:.75}
+.wip{margin:0;color:var(--sub);font-size:14px}
+
+.prose{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;line-height:2;max-width:42em}
+.prose p{margin:0 0 1em}
+.prose h3{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:19px;line-height:1.5;margin:2em 0 .7em;padding-left:12px;border-left:5px solid var(--c)}
+.prose h4{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:17px;margin:1.6em 0 .5em}
+.prose strong{font-family:"Noto Sans JP",system-ui,sans-serif;font-weight:700;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--c) 22%,transparent) 62%)}
+.prose ul,.prose ol{padding-left:1.5em;margin:0 0 1em}
+.prose li{margin:.2em 0}
+.prose code{font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:4px}
+
+/* 定型の囲み */
+.box{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:15.5px;line-height:1.85;border-radius:8px;padding:16px 20px;margin:1.6em 0}
+.box h3{border:0;padding:0;margin:0 0 .5em;font-size:16px;color:var(--c)}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.learn{border:2px solid var(--c)}
+.learn h3::before{content:"📘 "}
+.recap{background:var(--soft);font-size:14.5px}
+.recap h3{color:var(--sub)}
+.ai{background:var(--aibg);border-left:6px solid var(--ai)}
+.ai h3{color:var(--ai);display:flex;align-items:center;gap:8px}
+.ai-badge{font-size:11px;font-weight:900;color:#fff;background:var(--ai);border-radius:4px;padding:1px 6px}
+.terms{border:1px solid var(--line);background:var(--paper)}
+.terms ul{list-style:none;padding:0}
+.terms li{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr);gap:4px 16px;padding:6px 0;border-top:1px dashed var(--line)}
+.terms li:first-child{border-top:0}
+.terms dfn{font-style:normal;font-weight:700;color:var(--c)}
+.summary{background:var(--soft);border-top:3px solid var(--c)}
+.quiz{border:2px dashed var(--c)}
+.quiz h3::before{content:"✎ "}
+
+/* 図 */
+.fig{margin:1.8em 0;max-width:none}
+.fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.fig figcaption{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:13.5px;color:var(--sub);margin-top:8px;display:flex;gap:10px;align-items:baseline}
+.fno{flex:none;font-weight:700;color:var(--c)}
+
+/* 表（付録） */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:"Noto Sans JP",system-ui,sans-serif;font-size:14px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.appendix p{font-size:15px}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin:48px 0 0;font-size:14px;flex-wrap:wrap}
+
+/* 表紙 */
+.cover{max-width:1040px;margin:0 auto;padding:56px 16px 64px}
+.cover .series{margin:0;color:var(--sub);font-weight:700;font-size:14px}
+.cover h1{font-size:clamp(32px,7vw,56px);line-height:1.2;margin:8px 0 16px;font-weight:900}
+.cover .lead{font-size:16px;max-width:40em}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,#1F5FA8)}
+.prog{max-width:420px;margin:20px 0 32px}
+.prog p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.vcard{display:block;text-decoration:none;color:var(--fg);background:var(--paper);border:1px solid var(--line);border-top:10px solid var(--c);border-radius:8px;padding:22px 22px 18px;transition:transform .15s,box-shadow .15s}
+.vcard:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.vl{font-size:13px;font-weight:700;color:var(--c)}
+.vcard h2{margin:2px 0 10px;font-size:28px;font-weight:900}
+.vcard ul{list-style:none;padding:0;margin:0 0 12px;font-size:14px}
+.vcard li{border-left:4px solid var(--c);padding-left:8px;margin:4px 0}
+.who{font-size:13px;color:var(--sub);margin:0 0 12px}
+.cnt{font-size:12px;color:var(--sub);margin:6px 0 0}
+.cover .note{margin-top:28px;font-size:13px;color:var(--sub)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc-toggle{display:block}
+  .side{display:none;position:fixed;top:45px;left:0;right:0;bottom:0;height:auto;z-index:15;background:var(--paper);border:0}
+  .side.open{display:block}
+  .prose{font-size:16px;line-height:1.95}
+  .terms li{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  .topbar,.side,.pager{display:none}
+  .layout{display:block}
+  .sec,.chapter,.part{break-inside:auto;border:0}
+  .part,.chapter{break-before:page}
+  .sec{break-before:page}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar"><a class="home" href="index.html">AI時代のシステム開発術</a><span class="vol">上巻「基本編」</span><button class="toc-toggle" type="button" aria-label="目次を開く">目次</button></div><div class="layout"><aside class="side"><nav><p class="side-h">目次</p><ul><li class="sp" style="--c:#3A4A63"><a href="#p0">序章　なぜ今、システム開発を学び直すのか</a><ul><li class="ss"><a href="#s0-1"><b>0-1</b>システム開発の歴史年表：メインフレームから生成AIまで</a></li><li class="ss"><a href="#s0-2"><b>0-2</b>AIで何が変わり、何が変わらないのか</a></li><li class="ss"><a href="#s0-3"><b>0-3</b>本書の全体地図と読み方</a></li></ul></li><li class="sp" style="--c:#1F5FA8"><a href="#p1">第1部　システム開発の基本</a><ul><li class="sc"><a href="#p1c0">第1章　システム開発とは何か</a></li><li class="ss"><a href="#s1-1"><b>1-1</b>システム・ソフトウェア・サービスの違い</a></li><li class="ss"><a href="#s1-2"><b>1-2</b>開発に関わる人と役割（発注者・PM・エンジニア・ユーザー）</a></li><li class="ss"><a href="#s1-3"><b>1-3</b>開発工程の全体像（企画から運用まで）</a></li><li class="ss"><a href="#s1-4"><b>1-4</b>ウォーターフォールとアジャイル</a></li><li class="sc"><a href="#p1c1">第2章　要件定義</a></li><li class="ss"><a href="#s2-1"><b>2-1</b>業務を理解する：現状分析と課題の発見</a></li><li class="ss"><a href="#s2-2"><b>2-2</b>「要求」と「要件」は何が違うのか</a></li><li class="ss"><a href="#s2-3"><b>2-3</b>機能要件と非機能要件</a></li><li class="ss"><a href="#s2-4"><b>2-4</b>要件定義書の書き方と合意形成</a></li><li class="sc"><a href="#p1c2">第3章　設計</a></li><li class="ss"><a href="#s3-1"><b>3-1</b>アーキテクチャ設計：システムの骨格を決める</a></li><li class="ss"><a href="#s3-2"><b>3-2</b>データ設計：データベースとデータモデル</a></li><li class="ss"><a href="#s3-3"><b>3-3</b>画面設計とAPI設計</a></li><li class="ss"><a href="#s3-4"><b>3-4</b>設計書は誰のために書くのか</a></li><li class="sc"><a href="#p1c3">第4章　実装</a></li><li class="ss"><a href="#s4-1"><b>4-1</b>言語とフレームワークの選び方</a></li><li class="ss"><a href="#s4-2"><b>4-2</b>読みやすいコードの原則</a></li><li class="ss todo"><a href="#s4-3"><b>4-3</b>バージョン管理（Git）の基本</a></li><li class="ss todo"><a href="#s4-4"><b>4-4</b>コードレビューの目的と進め方</a></li><li class="sc"><a href="#p1c4">第5章　テストと品質</a></li><li class="ss todo"><a href="#s5-1"><b>5-1</b>テストの種類：単体・結合・システム・受入</a></li><li class="ss todo"><a href="#s5-2"><b>5-2</b>テストケースの作り方（テスト設計技法）</a></li><li class="ss todo"><a href="#s5-3"><b>5-3</b>自動テストとCI（継続的インテグレーション）</a></li><li class="ss todo"><a href="#s5-4"><b>5-4</b>品質とは何か：バグの少なさだけではない</a></li><li class="sc"><a href="#p1c5">第6章　リリースと運用・保守</a></li><li class="ss todo"><a href="#s6-1"><b>6-1</b>クラウドとインフラの基本</a></li><li class="ss todo"><a href="#s6-2"><b>6-2</b>デプロイとリリース管理</a></li><li class="ss todo"><a href="#s6-3"><b>6-3</b>監視・障害対応・セキュリティの基本</a></li><li class="ss todo"><a href="#s6-4"><b>6-4</b>保守・改修と技術的負債</a></li><li class="sc"><a href="#p1c6">第7章　プロジェクトマネジメント</a></li><li class="ss todo"><a href="#s7-1"><b>7-1</b>見積もりはなぜ外れるのか</a></li><li class="ss todo"><a href="#s7-2"><b>7-2</b>スケジュールと進捗管理</a></li><li class="ss todo"><a href="#s7-3"><b>7-3</b>リスク管理と課題管理</a></li><li class="ss todo"><a href="#s7-4"><b>7-4</b>チームとコミュニケーション</a></li></ul></li></ul></nav></aside><main class="book"><header class="vol-cover" style="--c:#3A4A63"><p class="series">AI時代のシステム開発術</p><h1>上巻<span>「基本編」</span></h1><p class="range">序章＋第1部　／　こんな人に：開発を体系的に学びたい人</p><p class="count">執筆済み 17 / 31 節・図解 67 点</p></header><header class="part" id="p0" style="--c:#3A4A63"><div class="part-in"><h2>序章　なぜ今、システム開発を学び直すのか</h2></div></header>
+<div class="chapter bare" style="--c:#3A4A63"><p class="aim"><span>狙い</span>開発の歴史を俯瞰し、AIで「変わるもの」と「変わらないもの」を見分ける視点を持つ。</p></div>
+<section class="sec" id="s0-1" style="--c:#3A4A63"><div class="sec-head"><span class="sno">0-1</span><h2>システム開発の歴史年表：メインフレームから生成AIまで</h2><span class="sn">全85回中 第1回</span></div><div class="prose"><div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>システム開発が約60年でどう移り変わってきたかを、5つの時代に分けてつかむ</li><li>開発の「やり方」は、いつも新しい技術に合わせて変わってきたことを知る</li><li>生成AIの登場が、この歴史の中でどんな位置にあるのかを考える</li></ul>
+</div>
+<h3>はじめに：歴史を知ると、今が見える</h3>
+<p>日本史を学ぶとき、私たちは「縄文」「弥生」「平安」と時代を区切って覚えます。時代の区切りがわかると、ひとつひとつの出来事が「なぜその時に起きたのか」が見えてくるからです。</p>
+<p>システム開発も同じです。いま「AIで開発が変わる」と言われていますが、開発のやり方が大きく変わるのは今回が初めてではありません。過去に何度も起きた「大変化」を振り返ると、今回の変化の大きさと、変わらずに残るものが見えてきます。</p>
+<p>この節では、システム開発の歴史を5つの時代に分けて見ていきます。</p>
+
+<figure class="fig"><img src="img/0-1/fig0-1-1.png" alt="図0-1-1　システム開発の5つの時代" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-1-1</span>システム開発の5つの時代</figcaption></figure>
+<h3>第1期　メインフレームの時代（1960〜70年代）</h3>
+<p>コンピュータは部屋ひとつ分の大きさで、大企業や官公庁だけが持てるものでした。1964年に登場したIBMのSystem/360に代表される「<strong>メインフレーム</strong>」の時代です。</p>
+<p>この頃、プログラムが大きく複雑になるにつれ、納期遅れや予算超過が相次ぎました。この状況は「<strong>ソフトウェア危機</strong>」と呼ばれ、1968年の国際会議では「ソフトウェアを工学として扱おう」という「<strong>ソフトウェア工学</strong>」の考え方が打ち出されます。</p>
+<p>1970年には、要件定義から設計、実装、テストへと工程を順番に進める考え方が論文で示されました。のちに「<strong>ウォーターフォール</strong>」と呼ばれる、今も多くの現場で使われる進め方の原点です。</p>
+
+<h3>第2期　パソコンとクライアントサーバの時代（1980〜90年代前半）</h3>
+<p>パソコンが職場に広がり、コンピュータは「一部の専門家のもの」から「一人一台の道具」になりました。サーバに処理やデータを集め、手元のパソコンで画面を操作する「<strong>クライアントサーバ</strong>」型のシステムが主流になります。</p>
+<p>日本では、この時代に企業の基幹システムを大手のシステム会社（SIer）が受託開発する形が定着しました。発注者が要件を決め、開発会社が作るという分業は、今の日本の開発現場にも色濃く残っています。</p>
+
+<h3>第3期　インターネットとWebの時代（1990年代後半〜2000年代）</h3>
+<p>インターネットの普及で、システムは「社内で使うもの」から「世界中の誰でも使えるもの」になりました。Webブラウザさえあれば使えるWebアプリケーションが広がり、変化の速さも一気に増します。</p>
+<p>仕様を最初に固めてから作る進め方では、市場の変化に追いつけません。そこで2001年、「動くソフトウェアを短い周期で届け、変化を歓迎する」という「<strong>アジャイルソフトウェア開発宣言</strong>」が発表されました。2005年には、今では欠かせない<strong>Git</strong>が生まれています。</p>
+
+<h3>第4期　クラウドとスマートフォンの時代（2000年代後半〜2010年代）</h3>
+<p>2006年にAmazon Web Servicesが始まり、サーバを買わずに必要な分だけ借りる「<strong>クラウド</strong>」が一般的になりました。2007年にはiPhoneが登場し、スマートフォンアプリという新しい市場が生まれます。</p>
+<p>開発と運用を一体で回す<strong>DevOps</strong>や、テストとリリースを自動化する<strong>CI/CD</strong>が広がり、「作って終わり」ではなく「毎日のように改善し続ける」開発が当たり前になりました。</p>
+
+<h3>第5期　生成AIの時代（2020年代〜）</h3>
+<p>2021年、AIがコードの続きを提案するGitHub Copilotが登場しました。2022年11月にはChatGPTが公開され、誰もが自然な言葉でAIと対話できるようになります。</p>
+<p>そして2025年前後からは、AIが自ら計画を立て、コードを書き、テストを走らせて修正まで行う「<strong>コーディングエージェント</strong>」が実用段階に入りました。人がコードを一行ずつ書く時代から、人がAIに目的と仕様を伝え、AIの成果物を確かめる時代へと移りつつあります。</p>
+
+<h3>年表で振り返る</h3>
+<ul><li>1964年：IBM System/360登場（メインフレームの時代）</li><li>1968年：「ソフトウェア工学」が提唱される</li><li>1970年：ウォーターフォールの原型となる論文</li><li>1980〜90年代：パソコンとクライアントサーバが普及</li><li>1991年：World Wide Webが公開される</li><li>2001年：アジャイルソフトウェア開発宣言</li><li>2005年：Git誕生</li><li>2006年：AWS開始（クラウドの時代）</li><li>2007年：iPhone発売</li><li>2021年：GitHub Copilot登場</li><li>2022年：ChatGPT公開</li><li>2025年前後：コーディングエージェントが実用化</li></ul>
+
+<h3>変化のたびに「仕事」も入れ替わってきた</h3>
+<p>5つの時代を通して見ると、技術が変わるたびに、開発に関わる人の仕事も入れ替わってきたことがわかります。</p>
+<ul><li>メインフレームの時代には、プログラムを紙のカード（パンチカード）に穴を開けて入力する作業と、それを専門に担当する人がいました。キーボードと画面で直接入力できるようになると、こうした作業はなくなりました。</li><li>パソコンの時代には、表計算ソフトの登場で、現場の担当者が自分で集計の仕組みを作れるようになりました。「プログラマーに頼まなくてもできること」が一気に増えたのです。</li><li>Webの時代には、画面のデザインと使いやすさを考える専門職や、Webサイトを作るエンジニアという新しい仕事が生まれました。</li><li>クラウドの時代には、サーバを箱で買って設置する仕事が減り、代わりにクラウドの設定をコードで管理し、サービスを止めずに動かし続ける専門職が生まれました。</li></ul>
+<p>どの時代にも「この技術で仕事がなくなる」という声がありました。しかし実際になくなったのは特定の<strong>作業</strong>であり、システムを作って動かすという<strong>仕事</strong>そのものは、形を変えて続いてきました。むしろ作れるものが増えた分、システム開発に関わる人の数は増え続けてきたのです。</p>
+
+<figure class="fig"><img src="img/0-1/fig0-1-2.png" alt="図0-1-2　技術が変わるたびに「仕事」も入れ替わってきた" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-1-2</span>技術が変わるたびに「仕事」も入れ替わってきた</figcaption></figure>
+<h3>歴史から学べる3つの教訓</h3>
+<p>この60年の歴史から、AI時代にも通じる教訓を3つ取り出しておきます。</p>
+<p><strong>1. 新しい技術は、まず「速く・安く」をもたらす</strong></p>
+<p>クラウドはサーバを用意する時間を数か月から数分に縮め、Gitはチームでの共同作業を楽にしました。生成AIも、まずはコードを書く時間を大きく縮めています。</p>
+<p><strong>2. 速くなると、新しい問題が生まれる</strong></p>
+<p>メインフレームの時代には、作るものが大きくなったことでソフトウェア危機が起きました。Webの時代には、変化が速くなったことで従来の進め方が合わなくなりました。AIで大量のコードが速く作れるようになると、「そのコードは正しいのか」「誰が責任を持つのか」という新しい問題が出てきます。</p>
+<p><strong>3. 問題に答えるのは、新しい「進め方」である</strong></p>
+<p>ソフトウェア危機にはソフトウェア工学とウォーターフォールが、変化の速さにはアジャイルとDevOpsが答えてきました。AI時代の問題にも、仕様駆動開発や評価（Evals）といった新しい進め方が生まれつつあります。本書の第9章や第17章で扱うのは、まさにこの「新しい進め方」です。</p>
+
+<figure class="fig"><img src="img/0-1/fig0-1-3.png" alt="図0-1-3　歴史から学べる3つの教訓" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-1-3</span>歴史から学べる3つの教訓</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>振り返ると、開発の進め方は「新しい技術」と「ビジネスの速さ」に合わせて、およそ10〜15年ごとに大きく変わってきました。ウォーターフォールもアジャイルも、その時代の課題に対する答えです。生成AIも同じように、開発の進め方そのものを作り替えようとしています。ただし、これまでの変化と違うのは、変わるのが「道具」や「進め方」だけでなく、「誰がコードを書くのか」という前提だという点です。この違いを、次の0-2で詳しく考えます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>メインフレーム</dfn><span>大企業や官公庁が使った大型コンピュータ</span></li><li><dfn>ソフトウェア危機</dfn><span>開発の大規模化により、納期遅れや品質問題が多発した状況</span></li><li><dfn>ウォーターフォール</dfn><span>要件定義から順に工程を進め、前の工程に戻らない開発の進め方</span></li><li><dfn>アジャイル</dfn><span>短い周期で作って届け、変化に合わせて改善を重ねる開発の進め方</span></li><li><dfn>コーディングエージェント</dfn><span>計画・実装・テスト・修正を自律的に行うAI</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>システム開発は、メインフレームから生成AIまで、大きく5つの時代を経てきた</li><li>開発の進め方は、その時代の技術とビジネスの速さに合わせて変わってきた</li><li>生成AIは「誰がコードを書くのか」という前提を変える点で、これまでにない変化である</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>1960年代に起きた「ソフトウェア危機」とは、どのような状況でしょうか。</li><li>アジャイルソフトウェア開発宣言が生まれた背景には、どんな時代の変化があったでしょうか。</li><li>生成AIによる変化が、これまでの変化と大きく違う点は何でしょうか。</li></ol>
+<p>（答えは次回0-2の冒頭で）</p></div></div></section>
+<section class="sec" id="s0-2" style="--c:#3A4A63"><div class="sec-head"><span class="sno">0-2</span><h2>AIで何が変わり、何が変わらないのか</h2><span class="sn">全85回中 第2回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（0-1「システム開発の歴史年表：メインフレームから生成AIまで」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 1960年代に起きた「ソフトウェア危機」とは、どのような状況でしょうか。</strong></p>
+<p>答え：開発するプログラムが大きく複雑になり、納期遅れ、予算超過、品質の問題が次々に起きた状況のことです。</p>
+<p><strong>問2. アジャイルソフトウェア開発宣言が生まれた背景には、どんな時代の変化があったでしょうか。</strong></p>
+<p>答え：インターネットの普及で市場の変化が速くなり、仕様を最初に固めてから作る進め方では追いつけなくなったことです。</p>
+<p><strong>問3. 生成AIによる変化が、これまでの変化と大きく違う点は何でしょうか。</strong></p>
+<p>答え：道具や進め方だけでなく、「誰がコードを書くのか」という前提そのものが変わることです。</p>
+<p>前回は、開発のやり方が新しい技術とともに何度も変わってきた歴史を見ました。今回は、その最新の変化である生成AIによって、何が変わり、何が変わらないのかを考えていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>AIによって「変わるもの」と「変わらないもの」を見分ける</li><li>コードを書くコストが下がると、どの仕事の価値が上がるのかを理解する</li><li>本書の各部が、この2つにどう対応しているかを知る</li></ul>
+</div>
+<h3>「書く」が安くなった</h3>
+<p>少し前まで、ちょっとした業務アプリを作るにも、エンジニアが何日もかけてコードを書く必要がありました。いまは、作りたいものを言葉で伝えれば、AIが数分で動く試作品を作ってくれます。</p>
+<p>この変化をひと言で表すなら、「<strong>コードを書くコストが劇的に下がった</strong>」ということです。経済の世界では、あるものが安くなると、それを組み合わせて使う別のものの価値が上がると言われます。コードが安くなったとき、価値が上がるのは何でしょうか。この問いが、本書全体を貫くテーマです。</p>
+
+<h3>変わるもの</h3>
+<p>AIによって大きく変わるのは、次の4つです。</p>
+<p><strong>1. 誰がコードを書くのか</strong></p>
+<p>これまではエンジニアがコードを書くのが当たり前でした。これからは、AIが書いたコードを人が読んで確かめる場面が増えます。エンジニアの仕事は「書く人」から「指示し、確かめ、責任を持つ人」へと重心が移ります。</p>
+<p><strong>2. 試作のスピード</strong></p>
+<p>画面や機能を「とりあえず動く形」にするまでの時間が、数週間から数時間に縮みました。要件を紙の上で議論するより、動くものを見ながら決めるほうが早い場面が増えています。</p>
+<p><strong>3. ドキュメントの役割</strong></p>
+<p>仕様書や設計書は、これまで主に「人が読むためのもの」でした。これからは「AIに渡す指示書」という役割も持ちます。わかりやすく正確に書かれた仕様は、そのままAIの成果物の質を左右します。</p>
+<p><strong>4. チームの大きさと分業</strong></p>
+<p>以前なら数人がかりだった開発を、ひとりとAIでこなせる場面が出てきました。発注者と開発会社、設計者とプログラマーといった分業の線引きも見直されつつあります。</p>
+
+<h3>変わらないもの</h3>
+<p>一方で、AIがどれだけ賢くなっても変わらないものがあります。</p>
+<p><strong>1. 何を作るかを決めること</strong></p>
+<p>AIは指示されたものを作るのは得意ですが、「誰の、どんな困りごとを解決するのか」を決めることはできません。業務を理解し、作るべきものを決める仕事の重要性は、むしろ高まります。</p>
+<p><strong>2. 正しく動くことを確かめること</strong></p>
+<p>AIはもっともらしい間違いをします。作ったものが本当に要件どおりに動くのかをテストで確かめる仕事は、AIの時代こそ欠かせません。</p>
+<p><strong>3. 設計の考え方</strong></p>
+<p>データをどう持つか、機能をどう分けるかといった設計の良し悪しは、システムの寿命を左右します。AIが書いたコードでも、設計が悪ければ後から直すのは大変です。</p>
+<p><strong>4. 結果に責任を持つこと</strong></p>
+<p>システムが止まったとき、情報が漏れたとき、責任を問われるのは人と組織です。「AIが書いたから」は言い訳になりません。</p>
+
+<h3>本書の構成との関係</h3>
+<p>本書は、この「変わらないもの」と「変わるもの」に沿って組み立てています。</p>
+<ul><li>第1部「システム開発の基本」は、変わらないものを学ぶ部です</li><li>第2部〜第4部は、AIによって変わるものと、その新しい手法や技術を学ぶ部です</li><li>第5部「実践編」では、その両方を小さなアプリづくりで体験します</li></ul>
+<p>基本を飛ばしてAIの使い方だけを覚えると、AIの間違いに気づけません。遠回りに見えても、第1部から順に読み進めることをおすすめします。</p>
+
+<figure class="fig"><img src="img/0-2/fig0-2-1.png" alt="図0-2-1　AIで「変わるもの」と「変わらないもの」" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-2-1</span>AIで「変わるもの」と「変わらないもの」</figcaption></figure>
+<figure class="fig"><img src="img/0-2/fig0-2-2.png" alt="図0-2-2　本書の構成と「変わる・変わらない」の関係" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-2-2</span>本書の構成と「変わる・変わらない」の関係</figcaption></figure>
+<h3>具体例：小さな在庫管理アプリで考える</h3>
+<p>「変わるもの」と「変わらないもの」を、具体的な場面で確かめてみましょう。ある雑貨店の店長が、AIに「在庫を管理するアプリを作って」と頼んだとします。</p>
+<p>AIは数分で、商品を登録し、在庫数を増やしたり減らしたりできる画面を作ってくれます。ここまでは「変わるもの」の恩恵です。以前なら、外部の会社に頼んで数十万円と数週間がかかっていたかもしれません。</p>
+<p>ところが、使い始めるとすぐに疑問が出てきます。</p>
+<ul><li>お店とネットショップの両方で売れたとき、在庫はどちらから減らすのか</li><li>アルバイトが間違えて在庫数を書き換えたら、元に戻せるのか</li><li>パソコンが壊れたら、データは消えてしまうのか</li><li>在庫が残り3個になったら知らせてほしいが、その知らせは誰に届くのか</li></ul>
+<p>これらは、AIに頼む前に店長自身が決めておくべきことでした。つまり「何を作るかを決める」という変わらない仕事です。そして、実際に売れたときに在庫が正しく減るかを試してみる「確かめる」仕事も、店長に残ります。AIは作る速さを変えましたが、決めることと確かめることは、相変わらず人の手の中にあるのです。</p>
+
+<figure class="fig"><img src="img/0-2/fig0-2-3.png" alt="図0-2-3　例：在庫管理アプリをAIに頼むと" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-2-3</span>例：在庫管理アプリをAIに頼むと</figcaption></figure>
+<h3>「全部AIに任せればいい」という誤解</h3>
+<p>AIの進化はとても速いので、「いずれ要件定義もテストもAIが全部やってくれるのでは」と考える人もいるでしょう。たしかに、要件の整理を手伝ったり、テストを自動で作ったりする部分は、AIがどんどん担うようになります。本書でも第3部で、その具体的な方法を紹介します。</p>
+<p>しかし、「誰のどんな困りごとを優先して解決するか」は、価値観や事業の判断です。「この品質で世に出してよいか」も、責任を伴う判断です。こうした判断までAIに丸投げすると、問題が起きたときに誰も理由を説明できないシステムが生まれます。</p>
+<p>AIを最大限に使いながら、判断と責任だけは人が手放さない。これが、本書が一貫して取る立場です。AIに任せる範囲が広がるほど、「どこからどこまでを任せ、どこで人が確かめるのか」を決める力が問われるようになります。</p>
+
+<h3>自分の仕事に当てはめてみる</h3>
+<p>ここまでの話を、自分の立場に置き換えてみましょう。エンジニアなら、「コードを書く時間」が減った分を、要件の確認やテストの設計、AIが書いたコードのレビューに使えます。企画や発注の担当者なら、AIで試作品を作って関係者に見せ、「本当に欲しいものはこれか」を早い段階で確かめられます。</p>
+<p>どちらの立場でも共通するのは、「作業」の時間が減り、「判断」の時間が増えるということです。その判断の材料になるのが、本書で学ぶシステム開発の基本なのです。</p>
+
+<figure class="fig"><img src="img/0-2/fig0-2-4.png" alt="図0-2-4　「作業」の時間が減り、「判断」の時間が増える" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-2-4</span>「作業」の時間が減り、「判断」の時間が増える</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>「コードを書く」が安くなると、価値が上がるのは「何を作るかを決める力」と「正しいかを確かめる力」です。言い換えると、要件定義とテストという、開発の最初と最後の仕事です。AI時代のエンジニアや企画担当者に求められるのは、この2つを磨くことだと言えます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>試作（プロトタイプ）</dfn><span>完成前に、動きや見た目を確かめるために作る簡易版</span></li><li><dfn>仕様</dfn><span>システムが何をどう動くべきかを決めたもの</span></li><li><dfn>要件定義</dfn><span>作るべきものを関係者と合意し、文書にまとめる工程</span></li><li><dfn>テスト</dfn><span>作ったものが要件どおりに動くかを確かめる工程</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>AIによって、コードを書くコストと試作の時間は大きく下がった</li><li>一方で、何を作るかを決めること、正しさを確かめること、設計、責任は変わらない</li><li>書くことが安くなった分、「決める力」と「確かめる力」の価値が上がる</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>AIによって「変わるもの」を2つ挙げてください。</li><li>AIの時代に、テストの重要性が高まるのはなぜでしょうか。</li><li>コードを書くコストが下がったとき、価値が上がる仕事は何でしょうか。</li></ol>
+<p>（答えは次回0-3の冒頭で）</p></div></div></section>
+<section class="sec" id="s0-3" style="--c:#3A4A63"><div class="sec-head"><span class="sno">0-3</span><h2>本書の全体地図と読み方</h2><span class="sn">全85回中 第3回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（0-2「AIで何が変わり、何が変わらないのか」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. AIによって「変わるもの」を2つ挙げてください。</strong></p>
+<p>答え：「誰がコードを書くのか」「試作のスピード」「ドキュメントの役割」「チームの大きさと分業」のうち、2つが挙げられていれば正解です。</p>
+<p><strong>問2. AIの時代に、テストの重要性が高まるのはなぜでしょうか。</strong></p>
+<p>答え：AIはもっともらしい間違いをするので、作ったものが要件どおりに動くかを人が確かめる必要があるからです。</p>
+<p><strong>問3. コードを書くコストが下がったとき、価値が上がる仕事は何でしょうか。</strong></p>
+<p>答え：「何を作るかを決める仕事（要件定義）」と「正しいかを確かめる仕事（テスト）」です。</p>
+<p>前回は、AIの時代に「変わるもの」と「変わらないもの」を整理しました。今回は、この2つを本書のどこで学ぶのか、全体の地図と読み方を紹介します。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>本書の5つの部が、それぞれ何を学ぶ部なのかをつかむ</li><li>基本編とAI活用編の章が、どう対応しているかを知る</li><li>自分の立場に合った読み方を選べるようになる</li></ul>
+</div>
+<h3>本書は「地図」から始める</h3>
+<p>初めての街を歩くとき、まず地図で全体を見てから目的地に向かうと迷いません。学びも同じです。この連載は全85本と長いので、最初に全体の地図を示しておきます。</p>
+<p>本書は5つの部でできています。</p>
+<ul><li><strong>第1部　システム開発の基本</strong>（第1〜7章）：AIがあってもなくても変わらない、開発の基本を学びます</li><li><strong>第2部　AI活用の基礎と最新手法</strong>（第8〜10章）：生成AIのしくみと、AIを前提にした新しい開発手法・技術を学びます</li><li><strong>第3部　工程別のAI活用</strong>（第11〜16章）：第1部で学んだ工程ごとに、AIをどう使うかを学びます</li><li><strong>第4部　AI時代の品質・リスクとこれから</strong>（第17〜19章）：AIシステムを安全に動かす方法と、これからのエンジニア像を考えます</li><li><strong>第5部　実践編</strong>（第20〜21章）：小さなアプリをひとりで作りながら、全体を体験します</li></ul>
+
+<figure class="fig"><img src="img/0-3/fig0-3-1.png" alt="図0-3-1　本書の全体地図：5部21章・85節" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-3-1</span>本書の全体地図：5部21章・85節</figcaption></figure>
+<h3>基本編とAI活用編は「対」になっている</h3>
+<p>本書のいちばんの特徴は、第1部と第3部の章が1対1で対応していることです。</p>
+<ul><li>第2章 要件定義 ⇔ 第11章 企画・要件定義×AI</li><li>第3章 設計 ⇔ 第12章 設計×AI</li><li>第4章 実装 ⇔ 第13章 実装×AI</li><li>第5章 テストと品質 ⇔ 第14章 テスト×AI</li><li>第6章 リリースと運用・保守 ⇔ 第15章 運用・保守×AI</li><li>第7章 プロジェクトマネジメント ⇔ 第16章 プロジェクト管理×AI</li></ul>
+<p>日本史の教科書で、ある時代の「政治」と「文化」を別々の節で学ぶのに似ています。まず基本を学び、あとで同じ工程をAIの視点からもう一度たどることで、「何が変わり、何が変わらないのか」が自然と見えてきます。</p>
+
+<figure class="fig"><img src="img/0-3/fig0-3-2.png" alt="図0-3-2　第1部と第3部は1対1で対応している" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-3-2</span>第1部と第3部は1対1で対応している</figcaption></figure>
+<h3>立場別のおすすめの読み方</h3>
+<p>本書は第1部から順に読むことを前提にしていますが、立場によって力の入れどころは変わります。</p>
+<ul><li><strong>これから開発を学ぶ人</strong>：第1部をじっくり読み、第5部の実践編で手を動かしてください</li><li><strong>現役のエンジニア</strong>：第1部は復習として流し読みし、第2部と第3部を中心に読んでください</li><li><strong>企画・発注側の人</strong>：第1章、第2章、第7章と、第3部の第11章、第4部を重点的に読んでください</li><li><strong>AIで個人開発をしたい人</strong>：第2部と第5部から読み始め、つまずいたら第1部に戻る読み方もおすすめです</li></ul>
+
+<figure class="fig"><img src="img/0-3/fig0-3-3.png" alt="図0-3-3　立場別のおすすめの読み方" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-3-3</span>立場別のおすすめの読み方</figcaption></figure>
+<h3>各記事の読み方</h3>
+<p>すべての記事は同じ型で書いています。「この節で学ぶこと」で目標を確認し、本文を読み、「まとめ」と「確認問題」で振り返ります。確認問題の答えは次の記事の冒頭に載せるので、1日1本のペースで読み進めると、前日の復習から自然に始められます。</p>
+
+<h3>学びを定着させる3つの習慣</h3>
+<p>全85本を読み終えたときに、知識が「読んだことがある」で終わらず「使える」状態になっているように、次の3つの習慣をおすすめします。</p>
+<p><strong>1. 確認問題に、自分の言葉で答える</strong></p>
+<p>確認問題は、頭の中で答えるだけでなく、メモに一行でも書いてみてください。書こうとすると、わかったつもりになっていた部分に気づけます。翌日の記事の冒頭で答え合わせをすれば、自然と復習になります。</p>
+<p><strong>2. AIに説明させ、AIに説明する</strong></p>
+<p>わからない用語が出てきたら、AIに「中学生にもわかるように説明して」と聞いてみてください。反対に、自分が理解したことをAIに説明し、「間違っているところや足りないところを指摘して」と頼むのも効果的です。AIを先生にも生徒にもできるのは、今の時代ならではの学び方です。</p>
+<p><strong>3. 身近なシステムに当てはめる</strong></p>
+<p>学んだことを、職場の勤怠システムや、よく使う通販サイトに当てはめて考えてみてください。「このサイトが止まらないように、どんな工夫をしているのだろう」「この画面はどんな設計になっているのだろう」と想像するだけで、理解がぐっと深まります。</p>
+
+<h3>連載の歩き方</h3>
+<p>この連載は、1日1本のペースで約3か月かけて完結します。おおまかな道のりは次のとおりです。</p>
+<ul><li>最初の約1か月：序章と第1部。開発の基本を一通り学びます</li><li>次の約1か月：第2部と第3部。AIのしくみと、工程ごとのAI活用を学びます</li><li>最後の約1か月：第4部と第5部。品質やリスクを考え、実際に小さなアプリを作ります</li></ul>
+<p>第5部の実践編では、「AI付き読書メモアプリ」という小さなアプリを、ひとりで企画からリリースまで作ります。実践編の各節には、対応する理論の節番号を添えています。手を動かしながら「これは2-3で学んだ非機能要件の話だ」と行き来できるように作っているので、第1部から第4部までの知識が、最後にひとつにつながるはずです。</p>
+<p>途中で忙しくなって読めない日があっても大丈夫です。各記事は1本で完結するように書いているので、気になる章から読み直すこともできます。迷ったら、この記事の「全体の地図」に戻ってきてください。</p>
+
+<figure class="fig"><img src="img/0-3/fig0-3-4.png" alt="図0-3-4　連載の歩き方：1日1本、約3か月" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#3A4A63">図0-3-4</span>連載の歩き方：1日1本、約3か月</figcaption></figure>
+<h3>用語でつまずかないために</h3>
+<p>システム開発の世界には、カタカナや英語の略語がたくさん出てきます。本書では、新しい用語が出てくるたびに本文で意味を説明し、各記事の最後の「重要用語」でもう一度まとめています。さらに巻末には、全85本に登場する用語をまとめた用語集を付ける予定です。</p>
+<p>用語は、一度で覚えようとしなくてかまいません。同じ用語が別の章で何度も登場するように構成しているので、読み進めるうちに自然と身についていきます。大切なのは、用語の暗記よりも、「その用語が、開発の流れのどこで、何のために使われるのか」をつかむことです。地図の上に用語を置いていくイメージで読んでみてください。</p>
+<p>また、確認問題の答えは次の記事の冒頭に載せています。最後の記事の答えは、終章の冒頭で確認できます。</p>
+<p>なお、本書は「全部を覚える本」ではなく、「必要なときに戻ってこられる本」を目指しています。仕事で要件定義を任されたら第2章と第11章を、AIで小さなツールを作りたくなったら第5部を、というように、目の前の課題に合わせて何度でも開いてください。地図は、一度見て終わりではなく、迷ったときに何度も広げるものです。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに質問すれば、たいていの用語はすぐに説明してもらえます。だからこそ、ばらばらの知識をつなぐ「地図」を自分の中に持っていることが大切です。地図があれば、AIの答えが全体のどこに位置するのか、正しそうかどうかを判断できます。本書は、その地図を作るための連載です。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>工程</dfn><span>要件定義、設計、実装、テストなど、開発を進めるための段階</span></li><li><dfn>基本編</dfn><span>本書の第1部。AIの有無にかかわらず変わらない開発の基本</span></li><li><dfn>AI活用編</dfn><span>本書の第2〜4部。AIを前提にした手法・技術・リスク</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>本書は「基本」「AI活用の基礎」「工程別のAI活用」「品質・リスクとこれから」「実践」の5部構成</li><li>第1部と第3部の章は工程ごとに対応しており、行き来しながら学べる</li><li>自分の立場に合わせて、重点を置く部を選んでよい</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>第1部「システム開発の基本」で学ぶのは、どのような内容でしょうか。</li><li>第5章「テストと品質」に対応する、第3部の章はどれでしょうか。</li><li>本書が最初に「全体の地図」を示すのはなぜでしょうか。</li></ol>
+<p>（答えは次回1-1の冒頭で）</p></div></div></section>
+<header class="part" id="p1" style="--c:#1F5FA8"><div class="part-in"><h2>第1部　システム開発の基本</h2></div></header>
+<div class="chapter" id="p1c0" style="--c:#1F5FA8"><h2>第1章　システム開発とは何か</h2><p class="aim"><span>この章の狙い</span>開発に関わる人・工程・進め方の全体像を一枚の地図として頭に入れる。</p><ol class="ch-toc"><li><a href="#s1-1"><b>1-1</b>システム・ソフトウェア・サービスの違い</a></li><li><a href="#s1-2"><b>1-2</b>開発に関わる人と役割（発注者・PM・エンジニア・ユーザー）</a></li><li><a href="#s1-3"><b>1-3</b>開発工程の全体像（企画から運用まで）</a></li><li><a href="#s1-4"><b>1-4</b>ウォーターフォールとアジャイル</a></li></ol></div>
+<section class="sec" id="s1-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">1-1</span><h2>システム・ソフトウェア・サービスの違い</h2><span class="sn">全85回中 第4回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（0-3「本書の全体地図と読み方」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 第1部「システム開発の基本」で学ぶのは、どのような内容でしょうか。</strong></p>
+<p>答え：AIがあってもなくても変わらない、システム開発の基本です。要件定義、設計、実装、テスト、運用、プロジェクト管理を学びます。</p>
+<p><strong>問2. 第5章「テストと品質」に対応する、第3部の章はどれでしょうか。</strong></p>
+<p>答え：第14章「テスト×AI」です。</p>
+<p><strong>問3. 本書が最初に「全体の地図」を示すのはなぜでしょうか。</strong></p>
+<p>答え：地図があれば、ばらばらの知識やAIの答えが、全体のどこに位置するのかを判断できるからです。</p>
+<p>前回で、本書の地図を手に入れました。今回からいよいよ第1部に入ります。最初に、本書で何度も使う「システム」「ソフトウェア」「サービス」という言葉の意味をそろえておきましょう。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>「システム」「ソフトウェア」「サービス」という言葉の違いを説明できるようになる</li><li>システムを「人・業務・IT」の組み合わせとしてとらえる見方を身につける</li><li>開発のゴールが「動くプログラム」ではなく「役に立つサービス」であることを理解する</li></ul>
+</div>
+<h3>同じ言葉を、違う意味で使っていないか</h3>
+<p>開発の現場では「システム」「ソフトウェア」「アプリ」「サービス」という言葉が、あまり区別されずに使われています。ところが、発注者と開発者が同じ「システム」という言葉で違うものを思い浮かべていると、話がかみ合わなくなります。この節では、本書で使う言葉の意味をそろえておきます。</p>
+
+<h3>ソフトウェア：コンピュータを動かす命令の集まり</h3>
+<p><strong>ソフトウェア</strong>とは、コンピュータに何をさせるかを書いた命令（プログラム）と、それに付随するデータや設定の集まりです。スマートフォンのアプリ、表計算ソフト、Webサイトの裏側で動くプログラムは、どれもソフトウェアです。</p>
+<p>ソフトウェアは、それだけでは役に立ちません。動かすためのコンピュータ（<strong>ハードウェア</strong>）や、ネットワーク、データベースなどの土台が必要です。</p>
+
+<h3>システム：目的のために組み合わされた仕組み全体</h3>
+<p><strong>システム</strong>とは、ある目的を果たすために、複数の要素を組み合わせた仕組み全体のことです。たとえば、ネットショップの「受注システム」を考えてみましょう。</p>
+<ul><li>注文を受け付けるWeb画面（ソフトウェア）</li><li>商品や注文の情報をためるデータベース</li><li>それらを動かすサーバやクラウド（ハードウェア・インフラ）</li><li>注文を確認し、発送する担当者の業務手順</li></ul>
+<p>このように、システムにはソフトウェアだけでなく、<strong>人の業務</strong>も含まれます。「注文が入ったら誰が何をするのか」が決まっていなければ、どれだけ立派なソフトウェアがあっても商品は届きません。本書で「システム開発」と言うときは、この「人・業務・IT」の組み合わせ全体を作ることを指します。</p>
+
+<h3>サービス：利用者にとっての価値</h3>
+<p><strong>サービス</strong>とは、利用者の立場から見た「受け取れる価値」のことです。ネットショップの利用者にとって大切なのは、受注システムの中身ではなく「欲しいものが、早く、間違いなく届く」ことです。</p>
+<p>近年は、ソフトウェアを売り切るのではなく、インターネット経由で使ってもらい、月額料金などで提供する<strong>SaaS</strong>（サース）という形が広がりました。ここでは、作った時点ではなく、利用者が使い続けてくれることが成功の条件になります。開発のゴールが「納品」から「利用者の価値」へ移ってきたと言えます。</p>
+
+<figure class="fig"><img src="img/1-1/fig1-1-1.png" alt="図1-1-1　ソフトウェア・システム・サービスの関係（受注システムの例）" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-1-1</span>ソフトウェア・システム・サービスの関係（受注システムの例）</figcaption></figure>
+<h3>3つの関係を整理する</h3>
+<ul><li>ソフトウェアは、システムの「部品」である</li><li>システムは、ソフトウェア・インフラ・人の業務を組み合わせた「仕組み」である</li><li>サービスは、その仕組みが利用者に届ける「価値」である</li></ul>
+<p>開発者はソフトウェアを作りますが、評価されるのはサービスとしての価値です。この視点のずれが、「仕様どおりに作ったのに使われない」という失敗を生みます。</p>
+
+<h3>身近な例で見分けてみる</h3>
+<p>3つの言葉の違いを、身近な例で確かめてみましょう。</p>
+<p><strong>例1：電車の乗り換え案内アプリ</strong></p>
+<ul><li>ソフトウェア：スマートフォンに入れるアプリ本体や、経路を計算するプログラム</li><li>システム：アプリ、時刻表のデータベース、運行情報を集める仕組み、データを更新する担当者の業務までを含めた全体</li><li>サービス：利用者にとっての「目的地まで迷わず、早く着ける」という価値</li></ul>
+<p><strong>例2：会社の勤怠管理</strong></p>
+<ul><li>ソフトウェア：出勤・退勤を記録する画面と、労働時間を計算するプログラム</li><li>システム：打刻用の端末、計算プログラム、上司が残業を承認する手順、人事部が給与に反映する業務までを含めた全体</li><li>サービス：社員にとっての「正しく給料が支払われる安心」と、会社にとっての「法律に沿って働き方を管理できること」</li></ul>
+<p>こうして並べると、同じものを見ていても、どの範囲を指しているかで呼び方が変わることがわかります。</p>
+
+<figure class="fig"><img src="img/1-1/fig1-1-2.png" alt="図1-1-2　身近な例で見分ける" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-1-2</span>身近な例で見分ける</figcaption></figure>
+<h3>言葉がずれると何が起きるか</h3>
+<p>ある会社で、社長が「新しい勤怠システムを入れたい」と言い、開発会社が打刻アプリを作って納品したとします。ところが社長が期待していたのは、残業の承認手順の見直しや、給与計算との連携まで含めた仕組み全体でした。開発会社はソフトウェアを、社長はシステムを、それぞれ「システム」と呼んでいたのです。</p>
+<p>このようなすれ違いは、開発の現場で本当によく起きます。だからこそ、話し始める前に「今回作るのはどこからどこまでか」をそろえておくことが大切です。この「範囲を決める」作業は、第2章の要件定義で「対象範囲（スコープ）」として詳しく学びます。</p>
+
+<figure class="fig"><img src="img/1-1/fig1-1-3.png" alt="図1-1-3　同じ「勤怠システム」でも、指す範囲が違った" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-1-3</span>同じ「勤怠システム」でも、指す範囲が違った</figcaption></figure>
+<h3>「動くもの」と「使われるもの」は違う</h3>
+<p>システム開発の失敗としてよく語られるのが、「仕様どおりに完成したのに、誰にも使われなかった」というケースです。たとえば、営業担当者の日報を入力するシステムを作ったものの、入力項目が多すぎて、結局みんなが前のExcelに戻ってしまった、という話は珍しくありません。</p>
+<p>ソフトウェアとしては正しく動いています。しかし、営業担当者の業務の流れに合っておらず、使う価値を感じてもらえなかったため、サービスとしては失敗したのです。この節で学んだ3つの言葉で言えば、「ソフトウェアは完成したが、システムとして業務に組み込まれず、サービスとしての価値を生まなかった」ということになります。開発を始める前に、利用者の一日の動きを思い浮かべ、「これを使うと何が楽になるのか」を確かめておくことが大切です。</p>
+<p>ここで紹介した3つの言葉は、このあとの連載で何度も登場します。「今はソフトウェアの話をしているのか、システム全体の話をしているのか、それとも利用者にとっての価値の話をしているのか」を意識しながら読み進めると、各章の内容がぐっと整理しやすくなります。会議や打ち合わせで話がかみ合わないと感じたときにも、この3つのどれの話をしているのかを確かめてみてください。</p>
+
+<figure class="fig"><img src="img/1-1/fig1-1-4.png" alt="図1-1-4　「動くもの」と「使われるもの」は違う" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-1-4</span>「動くもの」と「使われるもの」は違う</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに「受注画面を作って」と頼めば、ソフトウェアはすぐにできます。しかし、AIが作るのはあくまで部品です。それを業務のどこに組み込み、誰がどう使い、利用者にどんな価値を届けるのかを考えるのは人の仕事です。部品を作るコストが下がった今、「システム」と「サービス」の視点で考えられる人の価値はますます高まります。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>ソフトウェア</dfn><span>コンピュータへの命令（プログラム）と、それに付随するデータや設定の集まり</span></li><li><dfn>ハードウェア</dfn><span>コンピュータやサーバなど、物理的な機器</span></li><li><dfn>システム</dfn><span>目的を果たすために、ソフトウェア・インフラ・人の業務を組み合わせた仕組み</span></li><li><dfn>サービス</dfn><span>利用者が受け取る価値。システムの外側から見た姿</span></li><li><dfn>SaaS</dfn><span>インターネット経由で提供され、継続して利用されるソフトウェアの形態</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>ソフトウェアは部品、システムは仕組み全体、サービスは利用者にとっての価値</li><li>システムには、ソフトウェアだけでなく人の業務も含まれる</li><li>開発のゴールは「動くプログラム」ではなく「役に立つサービス」である</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>「システム」には、ソフトウェア以外にどんな要素が含まれるでしょうか。</li><li>「サービス」とは、誰の立場から見たものでしょうか。</li><li>AIがソフトウェアを作れるようになっても、人の仕事として残るのはどんな部分でしょうか。</li></ol>
+<p>（答えは次回1-2の冒頭で）</p></div></div></section>
+<section class="sec" id="s1-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">1-2</span><h2>開発に関わる人と役割（発注者・PM・エンジニア・ユーザー）</h2><span class="sn">全85回中 第5回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（1-1「システム・ソフトウェア・サービスの違い」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 「システム」には、ソフトウェア以外にどんな要素が含まれるでしょうか。</strong></p>
+<p>答え：インフラ（ハードウェアやクラウド）、データベース、そして人の業務（手順や担当者）です。</p>
+<p><strong>問2. 「サービス」とは、誰の立場から見たものでしょうか。</strong></p>
+<p>答え：利用者の立場です。利用者が受け取る価値のことを、サービスと呼びます。</p>
+<p><strong>問3. AIがソフトウェアを作れるようになっても、人の仕事として残るのはどんな部分でしょうか。</strong></p>
+<p>答え：作った部品を業務のどこに組み込み、誰がどう使い、利用者にどんな価値を届けるかを考える部分です。</p>
+<p>前回は、開発の対象である「システム」とは何かを整理しました。今回は、そのシステムを作るために、どんな人がどんな役割で関わっているのかを見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>システム開発に関わる主な役割と、それぞれの仕事を知る</li><li>「頼む側」と「作る側」という2つの立場の違いを理解する</li><li>日本の開発現場に多い受託開発と、自社開発の違いをつかむ</li></ul>
+</div>
+<h3>システム開発はチーム戦</h3>
+<p>小さなアプリならひとりでも作れますが、企業のシステムは多くの人が関わって作られます。野球にピッチャーやキャッチャーがいるように、開発にもポジションがあります。誰がどんな役割を持っているかを知っておくと、会議で飛び交う話の意味がぐっとわかりやすくなります。</p>
+
+<h3>「頼む側」の人たち</h3>
+<ul><li><strong>経営層・事業責任者</strong>：何のためにシステムを作るのか、どれだけ予算をかけるのかを決めます</li><li><strong>業務部門（ユーザー部門）</strong>：実際にシステムを使う人たちです。現場の困りごとや業務の流れを一番よく知っています</li><li><strong>情報システム部門（情シス）</strong>：社内のITを管理し、業務部門と開発会社の橋渡しをします</li></ul>
+<p>この「頼む側」をまとめて<strong>発注者</strong>と呼びます。</p>
+
+<h3>「作る側」の人たち</h3>
+<ul><li><strong>プロジェクトマネージャー（PM）</strong>：予算、スケジュール、品質に責任を持ち、プロジェクト全体を動かします</li><li><strong>システムエンジニア（SE）・アーキテクト</strong>：要件を整理し、システムの設計を考えます</li><li><strong>プログラマー</strong>：設計をもとにプログラムを書きます</li><li><strong>テスター・QAエンジニア</strong>：作ったものが正しく動くかを確かめます</li><li><strong>インフラエンジニア</strong>：サーバやネットワーク、クラウドの環境を整えます</li><li><strong>デザイナー</strong>：画面の見た目や使いやすさ（UI・UX）を設計します</li></ul>
+<p>実際の現場では、ひとりが複数の役割を兼ねることもよくあります。小さなチームでは「SEがプログラムも書き、テストもする」のが普通です。</p>
+
+<h3>受託開発と自社開発</h3>
+<p>日本では、企業が自分たちでシステムを作らず、<strong>SIer</strong>（エスアイヤー）と呼ばれるシステム開発会社に作ってもらう<strong>受託開発</strong>が長く主流でした。大きな案件では、元請けの会社の下に複数の協力会社が入る多重下請けの構造になることもあります。</p>
+<p>一方、Webサービスの会社などでは、自分たちのサービスを社内のエンジニアが作り続ける<strong>自社開発</strong>が一般的です。近年は一般の企業でも、エンジニアを社内に抱えて自分たちで作る「内製化」の動きが広がっています。</p>
+<p>どちらが良い悪いではありませんが、受託開発では「頼む側」と「作る側」が別の会社になるため、要件を正確に伝え、合意する仕事がとても重要になります。これは第2章で詳しく学びます。</p>
+
+<figure class="fig"><img src="img/1-2/fig1-2-1.png" alt="図1-2-1　システム開発に関わる人：「頼む側」と「作る側」" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-2-1</span>システム開発に関わる人：「頼む側」と「作る側」</figcaption></figure>
+<figure class="fig"><img src="img/1-2/fig1-2-2.png" alt="図1-2-2　受託開発と自社開発" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-2-2</span>受託開発と自社開発</figcaption></figure>
+<h3>あるプロジェクトの流れで見る役割分担</h3>
+<p>役割の違いは、具体的な場面で見るとよくわかります。ある会社で「取引先がWebから注文できる仕組み」を作るプロジェクトを例に、関わる人の動きを追ってみましょう。</p>
+<ul><li>経営層が「注文の受付を電話とFAXからWebに移し、受注担当の残業を減らす」と方針を決める</li><li>情報システム部門が、受注担当者に今の作業の流れを聞き取り、開発会社に相談する</li><li>開発会社のPMが、費用とスケジュールの見積もりを出し、チームを組む</li><li>SEが受注担当者と何度も打ち合わせをして、必要な機能を整理する</li><li>デザイナーが、取引先の担当者が迷わず注文できる画面を考える</li><li>プログラマーが画面と処理を作り、インフラエンジニアがサーバを用意する</li><li>テスターが、注文が正しく登録されるか、間違った入力をはじけるかを確かめる</li><li>最後に受注担当者が、実際の業務の流れで使えるかを試してから、本番で使い始める</li></ul>
+<p>こうして見ると、最初と最後に「頼む側」が深く関わっていることがわかります。作る側だけでは、何を作ればよいかも、本当に使えるかどうかも決められないのです。</p>
+
+<figure class="fig"><img src="img/1-2/fig1-2-3.png" alt="図1-2-3　あるプロジェクトの流れで見る役割分担" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-2-3</span>あるプロジェクトの流れで見る役割分担</figcaption></figure>
+<h3>ひとり開発では、全部の役割を自分が持つ</h3>
+<p>本書の第5部では、小さなアプリをひとりで作ります。このとき、ここで紹介した役割がなくなるわけではありません。企画を考えるときは経営者、要件を決めるときは業務部門とSE、画面を考えるときはデザイナー、確かめるときはテスターとして、ひとりで帽子をかぶり替えることになります。</p>
+<p>ひとり開発でよくある失敗は、プログラマーの帽子ばかりかぶってしまうことです。作ることに夢中になって、「そもそも誰のためのアプリか」「本当に正しく動くか」を考える時間が抜け落ちます。役割を知っておくと、「今はどの帽子をかぶるべきか」を意識できるようになります。</p>
+<p>AIを使ったひとり開発では、プログラマーの帽子の多くをAIにかぶってもらえます。その分、空いた時間をほかの帽子に回せるかどうかが、できあがるものの質を大きく左右します。</p>
+
+<figure class="fig"><img src="img/1-2/fig1-2-4.png" alt="図1-2-4　ひとり開発では、帽子をかぶり替える" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-2-4</span>ひとり開発では、帽子をかぶり替える</figcaption></figure>
+<h3>役割の間で起きるすれ違い</h3>
+<p>多くの役割が関わる分、役割と役割の「あいだ」で問題が起きやすくなります。よくあるのは、次のようなすれ違いです。</p>
+<ul><li>業務部門は「いつもの例外処理」も当然入ると思っていたが、SEには伝わっていなかった</li><li>デザイナーが考えた画面が、プログラマーの使う技術では作りにくかった</li><li>テスターが不具合を見つけたが、それが仕様どおりなのか間違いなのか、誰も判断できなかった</li></ul>
+<p>どれも、個人の能力の問題ではなく、情報が役割の間でうまく受け渡されなかったことが原因です。こうしたすれ違いを減らすために、要件定義書や設計書といった文書を残し、関係者で確認し合う仕組みがあります。これらの文書については、第2章と第3章で詳しく学びます。</p>
+<p>役割の名前は、会社や業界によって少しずつ違います。同じ「SE」でも、要件定義だけを担当する人もいれば、プログラムまで書く人もいます。新しい現場に入ったときは、肩書きよりも「この人は何を決め、何に責任を持っているのか」を確かめるようにすると、チームの全体像を早くつかめます。それは、自分がどの帽子をかぶって仕事をすればよいかを知ることにもつながります。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIがプログラムを書けるようになると、「プログラマー」「テスター」といった役割の境目は薄くなります。ひとりのエンジニアがAIを使って設計からテストまでこなしたり、業務部門の人が自分で簡単なツールを作ったりする場面も増えています。それでも、「何を作るかを決める人」と「結果に責任を持つ人」は必ず必要です。役割の名前は変わっても、その2つが誰なのかをはっきりさせることが、AI時代のチームづくりの出発点になります。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>発注者</dfn><span>システムを頼む側。経営層、業務部門、情報システム部門など</span></li><li><dfn>PM（プロジェクトマネージャー）</dfn><span>予算、スケジュール、品質に責任を持つプロジェクトのまとめ役</span></li><li><dfn>SIer</dfn><span>企業から依頼を受けてシステムを開発する会社</span></li><li><dfn>受託開発</dfn><span>他社から依頼を受けてシステムを作る開発の形</span></li><li><dfn>自社開発・内製化</dfn><span>自社のシステムやサービスを、社内のエンジニアで作る開発の形</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>システム開発には「頼む側」と「作る側」があり、それぞれに複数の役割がある</li><li>日本では受託開発が長く主流だったが、内製化の動きが広がっている</li><li>AIで役割の境目は薄れても、「決める人」と「責任を持つ人」は必要である</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>業務部門（ユーザー部門）は、開発においてどんな強みを持っているでしょうか。</li><li>受託開発で、要件を正確に伝える仕事が特に重要になるのはなぜでしょうか。</li><li>AI時代になっても必ず必要な2つの役割は何でしょうか。</li></ol>
+<p>（答えは次回1-3の冒頭で）</p></div></div></section>
+<section class="sec" id="s1-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">1-3</span><h2>開発工程の全体像（企画から運用まで）</h2><span class="sn">全85回中 第6回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（1-2「開発に関わる人と役割」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 業務部門（ユーザー部門）は、開発においてどんな強みを持っているでしょうか。</strong></p>
+<p>答え：現場の困りごとや業務の流れを、一番よく知っていることです。</p>
+<p><strong>問2. 受託開発で、要件を正確に伝える仕事が特に重要になるのはなぜでしょうか。</strong></p>
+<p>答え：頼む側と作る側が別の会社になり、前提や暗黙の了解を共有していないからです。</p>
+<p><strong>問3. AI時代になっても必ず必要な2つの役割は何でしょうか。</strong></p>
+<p>答え：「何を作るかを決める人」と「結果に責任を持つ人」です。</p>
+<p>前回は、開発に「誰が」関わるのかを見ました。今回は、その人たちが「どんな順番で」仕事を進めるのかを見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>システム開発の工程を、企画から運用まで順番に説明できるようになる</li><li>「上流工程」と「下流工程」という言葉の意味を知る</li><li>工程どうしの対応関係を表す「V字モデル」を理解する</li></ul>
+</div>
+<h3>開発は「料理」に似ている</h3>
+<p>システム開発の流れは、料理にたとえるとわかりやすくなります。何を作るか献立を決め（企画）、食べる人の好みや人数を確認し（要件定義）、レシピを考え（設計）、調理し（実装）、味見をして（テスト）、食卓に出し（リリース）、食べた人の感想を聞いて次に活かす（運用・保守）。システム開発も、この流れとほぼ同じ順番で進みます。</p>
+
+<figure class="fig"><img src="img/1-3/fig1-3-1.png" alt="図1-3-1　開発の7つの工程：料理にたとえると" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-3-1</span>開発の7つの工程：料理にたとえると</figcaption></figure>
+<h3>7つの工程</h3>
+<p><strong>1. 企画</strong></p>
+<p>何のためにシステムを作るのか、どんな効果を期待するのか、予算はいくらかを決めます。「受注の手作業を減らして、月100時間の残業を削減したい」といった目的をはっきりさせる段階です。</p>
+<p><strong>2. 要件定義</strong></p>
+<p>システムに何をさせるのかを、利用者と開発者が合意して文書にまとめます。開発のなかで最も重要な工程のひとつで、第2章で詳しく扱います。</p>
+<p><strong>3. 設計</strong></p>
+<p>要件を実現するために、システムをどんな構造にするかを決めます。利用者から見える画面や機能を決める<strong>基本設計</strong>と、プログラムの内部構造を決める<strong>詳細設計</strong>に分けることが多いです。</p>
+<p><strong>4. 実装</strong></p>
+<p>設計にもとづいてプログラムを書きます。一般に「開発」と聞いて思い浮かべるのはこの工程です。</p>
+<p><strong>5. テスト</strong></p>
+<p>作ったものが正しく動くかを確かめます。部品ごとの単体テストから、システム全体のテスト、利用者による受入テストまで、段階を踏んで行います。</p>
+<p><strong>6. リリース</strong></p>
+<p>完成したシステムを本番の環境に置き、利用者が使えるようにします。古いシステムからデータを移したり、利用者に使い方を説明したりする作業も含まれます。</p>
+<p><strong>7. 運用・保守</strong></p>
+<p>システムを毎日安定して動かし続け、不具合を直し、業務の変化に合わせて改修します。システムの一生のなかでは、この期間がいちばん長く、費用もいちばんかかると言われます。</p>
+
+<h3>上流工程と下流工程</h3>
+<p>企画、要件定義、設計のように「何を作るかを決める」工程を<strong>上流工程</strong>、実装やテストのように「決めたものを作り、確かめる」工程を<strong>下流工程</strong>と呼びます。川の流れのように、上流で起きた間違いは下流に行くほど大きな影響になります。要件定義での小さな勘違いが、テストの段階で見つかると、設計や実装をやり直すことになり、手戻りのコストが何倍にも膨らみます。</p>
+
+<h3>V字モデル：作る工程と確かめる工程の対応</h3>
+<p>工程の関係を表す図として、よく<strong>V字モデル</strong>が使われます。左側に上から「要件定義→基本設計→詳細設計→実装」と下りていき、右側に「単体テスト→結合テスト→システムテスト→受入テスト」と上っていく、V の字の形をした図です。</p>
+<ul><li>詳細設計 ⇔ 単体テスト</li><li>基本設計 ⇔ 結合テスト・システムテスト</li><li>要件定義 ⇔ 受入テスト</li></ul>
+<p>このように、左側で決めたことを右側の同じ高さのテストで確かめる、という対応になっています。「何をテストすればよいか」は、対応する上流工程の成果物に書かれている、ということです。</p>
+
+<h3>工程ごとにできあがるもの</h3>
+<p>各工程には、その工程の「成果物」があります。成果物とは、その工程で作られ、次の工程に引き渡される文書やプログラムのことです。</p>
+<ul><li>企画：企画書（目的、期待する効果、予算、大まかなスケジュール）</li><li>要件定義：要件定義書（何を作るか、どこまで作るか）</li><li>基本設計：画面の一覧とレイアウト、扱うデータの一覧、外部システムとのつながり</li><li>詳細設計：プログラムの部品の分け方や、処理の手順</li><li>実装：プログラム（ソースコード）</li><li>テスト：テストの計画、テストの手順と結果の記録</li><li>リリース：本番の環境で動くシステム、利用者向けのマニュアル</li><li>運用・保守：障害や問い合わせの記録、改修の履歴</li></ul>
+<p>成果物があることで、担当者が交代しても仕事を引き継げますし、「前の工程で何が決まっていたか」を後から確かめることもできます。</p>
+
+<h3>工程の区切りで「確認」をする</h3>
+<p>工程と工程のあいだには、多くの場合、確認の場が設けられます。たとえば要件定義書ができたら、発注者と開発者が一緒に読み合わせ、「これで設計に進んでよいか」を判断します。こうした確認を<strong>レビュー</strong>と呼びます。</p>
+<p>レビューは面倒に感じるかもしれませんが、手戻りを小さくするための大切な関所です。上流での間違いは下流に行くほど直すのが大変になるので、工程の区切りごとに立ち止まって確かめることで、大きな失敗を防げます。</p>
+<p>どの工程のどの成果物を、誰がレビューし、誰が承認するのかを最初に決めておくことも、プロジェクトの計画の大切な一部です。これは第7章のプロジェクトマネジメントで改めて扱います。</p>
+
+<figure class="fig"><img src="img/1-3/fig1-3-2.png" alt="図1-3-2　上流の間違いは、下流で見つかるほど直すのが大変" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-3-2</span>上流の間違いは、下流で見つかるほど直すのが大変</figcaption></figure>
+<figure class="fig"><img src="img/1-3/fig1-3-3.png" alt="図1-3-3　V字モデル：作る工程と確かめる工程の対応" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-3-3</span>V字モデル：作る工程と確かめる工程の対応</figcaption></figure>
+<h3>工程は「行ったり来たり」するもの</h3>
+<p>ここまで工程を順番に説明してきましたが、実際の開発は、きれいに一方向に流れるとは限りません。設計を進めるうちに要件の矛盾に気づいて要件定義に戻ったり、テストで見つかった問題をきっかけに設計を見直したりすることは、よくあります。</p>
+<p>大切なのは、戻ること自体を失敗と考えないことです。問題なのは、戻ったことが記録されず、要件定義書と実際のシステムの中身がずれていくことです。工程を戻ったときは、前の工程の成果物も一緒に直しておく。この習慣が、後で運用・保守を担当する人を助けます。</p>
+<p>この節で学んだ7つの工程は、このあとの第2章から第6章で、1つずつ詳しく見ていきます。どの章を読んでいるときも、「いまは全体の流れのどこにいるのか」「この工程の成果物は、次のどの工程で使われるのか」を思い浮かべるようにしてください。全体の流れを頭に入れておくと、個々の工程の知識がばらばらにならず、ひとつながりの流れとして身についていきます。</p>
+<p>次の1-4では、この「工程の並べ方」そのものを変える考え方として、ウォーターフォールとアジャイルを学びます。</p>
+
+<figure class="fig"><img src="img/1-3/fig1-3-4.png" alt="図1-3-4　工程は「行ったり来たり」するもの" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-3-4</span>工程は「行ったり来たり」するもの</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIによって、実装やテストのような下流工程は大幅に速くなりました。その結果、開発全体の時間のなかで、上流工程の比重が相対的に大きくなっています。また、試作品をすぐに作れるようになったことで、上流と下流を何度も行き来しながら進めるスタイルも取りやすくなりました。それでも、「左で決めたことを右で確かめる」というV字モデルの考え方は、AIが作ったものを検証するときにもそのまま使えます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>要件定義</dfn><span>システムに何をさせるかを関係者と合意し、文書にまとめる工程</span></li><li><dfn>基本設計・詳細設計</dfn><span>利用者から見える部分の設計と、プログラム内部の設計</span></li><li><dfn>上流工程・下流工程</dfn><span>何を作るかを決める工程と、作って確かめる工程</span></li><li><dfn>手戻り</dfn><span>前の工程の誤りが見つかり、作業をやり直すこと</span></li><li><dfn>V字モデル</dfn><span>作る工程と確かめる工程の対応をV字形で表した図</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>システム開発は、企画、要件定義、設計、実装、テスト、リリース、運用・保守の順に進む</li><li>上流の誤りほど、下流で見つかったときの手戻りが大きい</li><li>V字モデルでは、上流で決めたことを、同じ高さのテストで確かめる</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>システムの一生のなかで、最も期間が長い工程はどれでしょうか。</li><li>上流工程の誤りが、下流で見つかると困るのはなぜでしょうか。</li><li>V字モデルで、要件定義に対応するテストは何でしょうか。</li></ol>
+<p>（答えは次回1-4の冒頭で）</p></div></div></section>
+<section class="sec" id="s1-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">1-4</span><h2>ウォーターフォールとアジャイル</h2><span class="sn">全85回中 第7回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（1-3「開発工程の全体像（企画から運用まで）」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. システムの一生のなかで、最も期間が長い工程はどれでしょうか。</strong></p>
+<p>答え：運用・保守です。システムが使われ続けるかぎり続き、費用もいちばんかかると言われます。</p>
+<p><strong>問2. 上流工程の誤りが、下流で見つかると困るのはなぜでしょうか。</strong></p>
+<p>答え：設計や実装までさかのぼってやり直す必要があり、手戻りの手間と費用が大きくなるからです。</p>
+<p><strong>問3. V字モデルで、要件定義に対応するテストは何でしょうか。</strong></p>
+<p>答え：受入テストです。</p>
+<p>前回は、企画から運用までの7つの工程を学びました。今回は、その工程を「どう並べて進めるか」という、開発の進め方の違いを見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>代表的な2つの開発の進め方、ウォーターフォールとアジャイルの特徴を説明できるようになる</li><li>アジャイルの代表的な手法であるスクラムの基本を知る</li><li>プロジェクトの性質に合わせて、進め方を選ぶ考え方を身につける</li></ul>
+</div>
+<h3>工程を「どう並べるか」</h3>
+<p>前回は、企画から運用までの7つの工程を学びました。では、これらの工程を一度ずつ順番に進めるのがよいのでしょうか。それとも、小さく何度も繰り返すのがよいのでしょうか。この「工程の並べ方」の違いが、<strong>ウォーターフォール</strong>と<strong>アジャイル</strong>の違いです。</p>
+
+<figure class="fig"><img src="img/1-4/fig1-4-1.png" alt="図1-4-1　ウォーターフォールとアジャイル：工程の並べ方の違い" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-4-1</span>ウォーターフォールとアジャイル：工程の並べ方の違い</figcaption></figure>
+<h3>ウォーターフォール：上から下へ、一度ずつ</h3>
+<p>ウォーターフォールは、滝の水が上から下へ流れるように、要件定義から設計、実装、テストへと工程を一度ずつ順番に進める方法です。各工程の終わりに成果物を確認し、次の工程へ進みます。</p>
+<p><strong>向いている場面</strong></p>
+<ul><li>作るものが最初からはっきりしている</li><li>途中で仕様がほとんど変わらない</li><li>予算と納期を契約で先に決める必要がある（受託開発の請負契約など）</li><li>銀行の勘定系システムのように、高い信頼性と綿密な計画が求められる</li></ul>
+<p><strong>弱点</strong></p>
+<ul><li>動くものが見られるのが最後のほうになり、「思っていたのと違う」が後から発覚しやすい</li><li>途中の仕様変更に弱い</li></ul>
+
+<h3>アジャイル：小さく作って、何度も改善する</h3>
+<p>アジャイルは、1〜4週間ほどの短い期間で「計画→作る→確かめる」を繰り返し、少しずつ動くものを増やしていく方法です。2001年の「アジャイルソフトウェア開発宣言」では、計画に従うことよりも変化への対応を、包括的なドキュメントよりも動くソフトウェアを重視するという価値観が示されました。</p>
+<p><strong>向いている場面</strong></p>
+<ul><li>作りながら利用者の反応を見て、方向を決めたい</li><li>市場や業務の変化が速い</li><li>新しいサービスや、前例のないシステムを作る</li></ul>
+<p><strong>弱点</strong></p>
+<ul><li>最終的な費用や完成時期を最初に約束しにくい</li><li>利用者や発注者が、継続的に開発に関わる必要がある</li></ul>
+
+<h3>スクラム：アジャイルの代表的なやり方</h3>
+<p>アジャイルを実践する手法として、最も広く使われているのが<strong>スクラム</strong>です。スクラムでは、次のような役割と仕組みを使います。</p>
+<ul><li><strong>プロダクトオーナー</strong>：何を作るか、どの順番で作るかを決める人</li><li><strong>スクラムマスター</strong>：チームがスクラムをうまく回せるよう支える人</li><li><strong>開発者</strong>：実際に作るチーム</li><li><strong>プロダクトバックログ</strong>：作りたい機能や改善を、優先順位をつけて並べた一覧</li><li><strong>スプリント</strong>：1〜4週間の開発の区切り。スプリントごとに動くものを作り、振り返りを行う</li></ul>
+
+<figure class="fig"><img src="img/1-4/fig1-4-2.png" alt="図1-4-2　スクラムのしくみ" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-4-2</span>スクラムのしくみ</figcaption></figure>
+<h3>どちらを選ぶか</h3>
+<p>ウォーターフォールとアジャイルは、どちらが優れているというものではありません。プロジェクトの性質によって向き不向きがあります。実際の現場では、要件定義と全体設計まではウォーターフォールで固め、画面や機能の開発はアジャイルで進めるといった<strong>ハイブリッド型</strong>もよく使われています。大切なのは、「作るものがどれだけはっきりしているか」「途中でどれだけ変わりそうか」を見極めて進め方を選ぶことです。</p>
+
+<h3>同じアプリを2つの進め方で作ると</h3>
+<p>社内の「会議室予約アプリ」を作る場合で比べてみましょう。</p>
+<p><strong>ウォーターフォールで作る場合</strong></p>
+<p>最初の1か月で、予約のルール、画面、承認の流れなどをすべて決めて要件定義書にまとめます。次の1か月で設計し、さらに2か月で作ってテストします。社員が初めてアプリに触れるのは、4か月後のリリースの時です。そこで「スマートフォンからも予約したかった」という声が出ると、大きな手戻りになります。</p>
+<p><strong>アジャイルで作る場合</strong></p>
+<p>最初の2週間で、「空いている会議室を見て予約できる」という最小限の機能だけを作り、一部の社員に使ってもらいます。そこで出た「スマートフォンで使いたい」という声を、次の2週間で取り入れます。さらに次の2週間で「定例会議の繰り返し予約」を加える、というように少しずつ育てていきます。</p>
+<p>アジャイルでは早い段階から利用者の声を反映できますが、「いつ、どこまでできあがるか」を最初に約束するのは難しくなります。どちらが良いかは、何を重視するかによって変わるのです。</p>
+
+<figure class="fig"><img src="img/1-4/fig1-4-3.png" alt="図1-4-3　会議室予約アプリを2つの進め方で作ると" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-4-3</span>会議室予約アプリを2つの進め方で作ると</figcaption></figure>
+<h3>日本の現場とアジャイル</h3>
+<p>日本では長く、ウォーターフォールが主流でした。その大きな理由のひとつが、1-2で学んだ受託開発の形です。発注者と開発会社が別の会社の場合、「何を、いくらで、いつまでに作るか」を契約で先に決める必要があり、最初に仕様を固めるウォーターフォールのほうが契約と相性が良かったのです。</p>
+<p>近年は、自社でエンジニアを抱える内製化が進んだことや、変化の速いWebサービスが増えたことで、アジャイルを取り入れる会社も増えています。開発の進め方は、技術だけでなく、契約や組織のあり方とも深く結びついているのです。</p>
+
+<h3>小さく始めて確かめる「MVP」</h3>
+<p>アジャイルと一緒によく使われる言葉に、<strong>MVP</strong>があります。英語のMinimum Viable Productの略で、日本語では「実用最小限の製品」と訳されます。利用者に価値を届けられる、いちばん小さな形のことです。</p>
+<p>先ほどの会議室予約アプリでいえば、「空いている会議室を見て予約できる」だけの最初の版がMVPにあたります。承認の流れや繰り返し予約といった機能は、MVPを使ってもらった反応を見てから、本当に必要かどうかを判断して加えていきます。</p>
+<p>MVPの考え方は、作ってから「誰も使わなかった」と気づく失敗を防ぐのに役立ちます。本書の第5部の実践編でも、最初にMVPを決めてから、少しずつ機能を育てる進め方を取ります。</p>
+<p>ただし、MVPは「手を抜いた未完成品」ではありません。機能は少なくても、その機能はきちんと動き、利用者の役に立つ必要があります。何をMVPに入れ、何を後回しにするかを決めるには、2-2で学ぶ優先順位づけの考え方が欠かせません。小さく作ることと、きちんと作ることは、両立させるべきものなのです。</p>
+
+<figure class="fig"><img src="img/1-4/fig1-4-4.png" alt="図1-4-4　MVP：価値を届けられる、いちばん小さな形から育てる" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図1-4-4</span>MVP：価値を届けられる、いちばん小さな形から育てる</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIによって、試作品を数時間で作れるようになりました。これは、アジャイルの「小さく作って確かめる」サイクルを、さらに短くできることを意味します。一方で、AIに正確に作業させるには、仕様を文書として明確に書いておくことが効きます。つまりAI時代には、ウォーターフォールの「先に決めて書く」強みと、アジャイルの「早く作って確かめる」強みの両方が、より小さな単位で組み合わさっていきます。この考え方は、第9章の仕様駆動開発（SDD）で詳しく扱います。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>ウォーターフォール</dfn><span>工程を上から順に一度ずつ進める開発の進め方</span></li><li><dfn>アジャイル</dfn><span>短い期間で作って確かめることを繰り返す開発の進め方</span></li><li><dfn>スクラム</dfn><span>アジャイルの代表的な手法。スプリント単位で開発を進める</span></li><li><dfn>スプリント</dfn><span>スクラムにおける1〜4週間の開発の区切り</span></li><li><dfn>ハイブリッド型</dfn><span>ウォーターフォールとアジャイルを組み合わせた進め方</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>ウォーターフォールは計画どおりに進めやすいが、変化に弱い</li><li>アジャイルは変化に強いが、費用や完成時期を先に約束しにくい</li><li>プロジェクトの性質に合わせて進め方を選び、組み合わせることもできる</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>ウォーターフォールが向いているのは、どのような場面でしょうか。</li><li>スクラムで「何を作るか、どの順番で作るか」を決めるのは誰でしょうか。</li><li>AIの登場は、アジャイルの開発サイクルにどんな影響を与えるでしょうか。</li></ol>
+<p>（答えは次回2-1の冒頭で）</p></div></div></section>
+<div class="chapter" id="p1c1" style="--c:#1F5FA8"><h2>第2章　要件定義</h2><p class="aim"><span>この章の狙い</span>「何を作るか」を言葉にし、関係者と合意する方法を身につける。</p><ol class="ch-toc"><li><a href="#s2-1"><b>2-1</b>業務を理解する：現状分析と課題の発見</a></li><li><a href="#s2-2"><b>2-2</b>「要求」と「要件」は何が違うのか</a></li><li><a href="#s2-3"><b>2-3</b>機能要件と非機能要件</a></li><li><a href="#s2-4"><b>2-4</b>要件定義書の書き方と合意形成</a></li></ol></div>
+<section class="sec" id="s2-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">2-1</span><h2>業務を理解する：現状分析と課題の発見</h2><span class="sn">全85回中 第8回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（1-4「ウォーターフォールとアジャイル」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. ウォーターフォールが向いているのは、どのような場面でしょうか。</strong></p>
+<p>答え：作るものが最初からはっきりしていて、途中で仕様がほとんど変わらず、予算や納期を先に決める必要がある場面です。</p>
+<p><strong>問2. スクラムで「何を作るか、どの順番で作るか」を決めるのは誰でしょうか。</strong></p>
+<p>答え：プロダクトオーナーです。</p>
+<p><strong>問3. AIの登場は、アジャイルの開発サイクルにどんな影響を与えるでしょうか。</strong></p>
+<p>答え：試作を早く作れるようになるので、「小さく作って確かめる」サイクルをさらに短くできます。</p>
+<p>前回までで、第1章「システム開発の全体像」は終わりです。今回から第2章「要件定義」に入ります。最初の一歩は、何を作るかを決める前に、今の業務を理解することです。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>要件定義の前に「今の業務」を理解する必要がある理由を知る</li><li>ヒアリング、観察、業務フロー図など、現状をつかむ方法を学ぶ</li><li>「症状」と「原因」を分けて、本当の課題を見つける考え方を身につける</li></ul>
+</div>
+<h3>いきなり「何を作るか」を決めない</h3>
+<p>「受注システムを作りたい」と頼まれたとき、すぐに画面や機能を考え始めたくなります。しかし、今の業務がどうなっていて、どこで誰が困っているのかを知らなければ、的外れなものを作ってしまいます。医者が診察せずに薬を出さないように、システム開発も「診察」から始めます。それが<strong>現状分析</strong>です。</p>
+
+<h3>As-IsとTo-Be</h3>
+<p>現状分析では、よく次の2つの言葉を使います。</p>
+<ul><li><strong>As-Is（アズイズ）</strong>：今の業務の姿</li><li><strong>To-Be（トゥービー）</strong>：あるべき業務の姿</li></ul>
+<p>システム開発とは、As-IsとTo-Beの差を埋めるための手段だと言えます。そしてその差を埋める方法は、必ずしもシステムとは限りません。業務の手順を変えるだけで解決することもあります。</p>
+
+<figure class="fig"><img src="img/2-1/fig2-1-1.png" alt="図2-1-1　As-IsとTo-Be：開発は「差」を埋める手段" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-1-1</span>As-IsとTo-Be：開発は「差」を埋める手段</figcaption></figure>
+<h3>現状をつかむ3つの方法</h3>
+<p><strong>1. ヒアリング</strong></p>
+<p>業務を担当している人に話を聞きます。「何に困っていますか」と聞くだけでなく、「昨日、注文が入ってから発送するまで、何をしましたか」のように、具体的な出来事を聞くと事実が集まりやすくなります。</p>
+<p><strong>2. 観察</strong></p>
+<p>実際の作業を隣で見せてもらいます。人は、毎日当たり前にやっている工夫や手間を、自分では意識していないものです。ヒアリングでは出てこなかった「メモを見ながら別の画面に転記している」といった事実が、観察で見つかります。</p>
+<p><strong>3. 業務フロー図</strong></p>
+<p>集めた事実を、「誰が、何をきっかけに、何をして、次に誰に渡すか」という流れの図にまとめます。これを<strong>業務フロー図</strong>と呼びます。図にすると、同じ情報を何度も入力している箇所や、特定の人に作業が集中している箇所が、一目でわかるようになります。</p>
+
+<h3>「症状」と「原因」を分ける</h3>
+<p>現場から出てくる声は、多くの場合「症状」です。たとえば、ある会社で「注文の入力ミスが多い」という声があったとします。そこで「なぜ」を繰り返してみます。</p>
+<ul><li>なぜ入力ミスが多いのか → FAXで届いた注文書を手で入力しているから</li><li>なぜ手で入力しているのか → 取引先ごとに注文書の形式がバラバラだから</li><li>なぜ形式がバラバラなのか → 注文の窓口を統一してこなかったから</li></ul>
+<p>こうして掘り下げると、「入力チェック機能を作る」より、「取引先が入力できるWeb注文の窓口を作る」ほうが根本的な解決になるかもしれない、という視点が得られます。このように症状の奥にある原因を見つけることが、現状分析のいちばんの目的です。</p>
+
+<h3>ヒアリングで役立つ質問</h3>
+<p>ヒアリングでは、聞き方ひとつで集まる情報が大きく変わります。次のような質問を用意しておくと、事実を引き出しやすくなります。</p>
+<ul><li>「その作業は、何がきっかけで始まりますか」（業務の始まり）</li><li>「その作業が終わったら、結果を誰に渡しますか」（業務のつながり）</li><li>「1日に何件くらいありますか。忙しい時期はいつですか」（量と波）</li><li>「いちばん時間がかかっている作業はどれですか」（ボトルネック）</li><li>「ミスが起きるとしたら、どこで起きやすいですか」（リスク）</li><li>「あなたが休んだら、誰が代わりにやりますか」（属人化）</li></ul>
+<p>反対に、「新しいシステムにはどんな機能がほしいですか」といきなり聞くのは避けたほうがよいでしょう。答える人は今の延長で考えるため、「今のExcelを少し便利にしたもの」しか出てこないことが多いからです。まずは今の業務の事実を集めることに集中します。</p>
+
+<h3>業務フロー図を描いてみる</h3>
+<p>業務フロー図は、むずかしい記号を覚えなくても、箇条書きから始められます。たとえば、FAXで注文を受けている会社の流れを書き出してみましょう。</p>
+<ul><li>取引先：注文書を作り、FAXで送る</li><li>受注担当：FAXを受け取り、内容を販売管理システムに入力する</li><li>受注担当：在庫を確認し、足りなければ取引先に電話する</li><li>物流担当：出荷指示書を印刷し、商品を箱に詰めて発送する</li><li>経理担当：月末に出荷記録を集め、請求書を作る</li></ul>
+<p>このように「誰が」「何をするか」を順に並べ、担当者ごとに列を分けて矢印でつなぐと、業務フロー図になります。書き出してみると、「FAXの内容を手で入力する」「在庫を電話で確認する」といった、時間がかかりミスが起きやすい箇所が見えてきます。こうした箇所こそが、システムで解決すべき課題の候補です。</p>
+
+<figure class="fig"><img src="img/2-1/fig2-1-2.png" alt="図2-1-2　業務フロー図の例：FAXで注文を受ける会社（As-Is）" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-1-2</span>業務フロー図の例：FAXで注文を受ける会社（As-Is）</figcaption></figure>
+<figure class="fig"><img src="img/2-1/fig2-1-3.png" alt="図2-1-3　「なぜ」を繰り返して、症状から原因へ" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-1-3</span>「なぜ」を繰り返して、症状から原因へ</figcaption></figure>
+<h3>課題に優先順位をつける</h3>
+<p>現状分析を進めると、たくさんの課題が見つかります。しかし、すべてを一度に解決することはできません。そこで、見つかった課題を次の2つの軸で整理してみます。</p>
+<ul><li>影響の大きさ：その課題を解決すると、どれだけ時間やお金、ミスが減るか</li><li>解決のしやすさ：どれだけの費用と期間で解決できるか</li></ul>
+<p>影響が大きく、解決しやすい課題から手をつけるのが基本です。たとえば「FAXの注文を手で入力している」が毎日何時間もかかっているなら、影響は大きいと言えます。一方で、月に一度しか起きない例外的な作業は、システム化せずに手作業のまま残すという判断もありえます。</p>
+<p>ここで整理した課題と優先順位が、次の2-2で学ぶ「要求」の出発点になります。</p>
+<p>現状分析は、一度で終わるものではありません。要件を決めていく途中で「この業務はどうなっていたか」と確かめ直すことはよくあります。そのため、ヒアリングの記録や業務フロー図は、後から誰が見てもわかる形で残しておきましょう。担当者が交代しても、記録があれば同じ質問を何度も現場にする必要がなくなり、現場の人の負担も減らせます。こうした記録は、システムが完成した後に業務を見直すときにも役立ちます。</p>
+<p>次の2-2では、こうして見つけた課題をもとに、関係者の「こうしたい」という要求を集め、整理していく方法を学びます。現状分析で集めた事実が多いほど、要求の整理もぶれにくくなります。</p>
+
+<figure class="fig"><img src="img/2-1/fig2-1-4.png" alt="図2-1-4　課題の優先順位：影響の大きさ × 解決のしやすさ" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-1-4</span>課題の優先順位：影響の大きさ × 解決のしやすさ</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIは、ヒアリングの議事録をまとめたり、そこから業務フローのたたき台を作ったりするのが得意です。一方で、現場に足を運び、担当者の手元を見て「ここで転記している」と気づくことは、AIにはできません。事実を集めるのは人、整理するのはAIという分担が、これからの現状分析の基本になります。具体的な方法は、11-1「業務ヒアリングと議事録の整理」で扱います。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>現状分析</dfn><span>今の業務の流れと問題点を調べ、整理すること</span></li><li><dfn>As-Is／To-Be</dfn><span>今の業務の姿と、あるべき業務の姿</span></li><li><dfn>ヒアリング</dfn><span>業務の担当者に話を聞き、情報を集めること</span></li><li><dfn>業務フロー図</dfn><span>誰が何をして次に渡すかを、流れとして表した図</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>何を作るかを決める前に、今の業務（As-Is）を理解する</li><li>ヒアリングだけでなく観察も行い、業務フロー図にまとめる</li><li>「なぜ」を繰り返し、症状の奥にある原因を見つける</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>As-IsとTo-Beは、それぞれ何を表しているでしょうか。</li><li>ヒアリングだけでなく、観察も行うとよいのはなぜでしょうか。</li><li>「入力ミスが多い」という声に対して、すぐに入力チェック機能を作る前に、すべきことは何でしょうか。</li></ol>
+<p>（答えは次回2-2の冒頭で）</p></div></div></section>
+<section class="sec" id="s2-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">2-2</span><h2>「要求」と「要件」は何が違うのか</h2><span class="sn">全85回中 第9回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（2-1「業務を理解する：現状分析と課題の発見」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. As-IsとTo-Beは、それぞれ何を表しているでしょうか。</strong></p>
+<p>答え：As-Isは今の業務の姿、To-Beはあるべき業務の姿です。</p>
+<p><strong>問2. ヒアリングだけでなく、観察も行うとよいのはなぜでしょうか。</strong></p>
+<p>答え：担当者が意識していない工夫や手間は、話を聞くだけでは出てこないからです。</p>
+<p><strong>問3. 「入力ミスが多い」という声に対して、すぐに入力チェック機能を作る前に、すべきことは何でしょうか。</strong></p>
+<p>答え：「なぜ」を繰り返して、入力ミスという症状の奥にある原因を見つけることです。</p>
+<p>前回は、今の業務を調べて本当の課題を見つける方法を学びました。課題が見えると、関係者からは「こうしてほしい」という声がたくさん出てきます。今回は、その声を整理するための「要求」と「要件」の違いを見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>「要求」と「要件」の違いを説明できるようになる</li><li>あいまいな要求を、確かめられる要件に書き換える方法を学ぶ</li><li>すべての要求を叶えるのではなく、優先順位をつける考え方を知る</li></ul>
+</div>
+<h3>似ているけれど、違う言葉</h3>
+<p>要件定義の現場では、「要求」と「要件」というよく似た2つの言葉が使われます。この2つを混同すると、「言ったことが全部入っていない」「そんなことは約束していない」といったすれ違いが起きます。</p>
+<ul><li><strong>要求</strong>：利用者や発注者が「こうしたい」「こうなってほしい」と望むこと</li><li><strong>要件</strong>：要求をもとに、システムで実現すると関係者が合意した条件</li></ul>
+<p>つまり、要求は「願い」、要件は「約束」です。要件定義とは、たくさんの願いを整理し、予算や期間のなかで実現できる約束に変えていく作業です。</p>
+
+<h3>あいまいな要求を、確かめられる要件にする</h3>
+<p>要求は、たいていあいまいな言葉で出てきます。たとえば、次のような要求です。</p>
+<ul><li>「注文の処理をもっと早くしたい」</li></ul>
+<p>このままでは、どうなれば「早くなった」のかがわかりません。そこで、次のような要件に書き換えます。</p>
+<ul><li>取引先はWeb画面から注文を登録できる</li><li>登録された注文は、担当者が入力し直さずに出荷指示に使える</li><li>午前中に登録された注文は、当日中に出荷指示まで完了できる</li></ul>
+<p>こうすると、「できたかどうか」を後から確かめられます。<strong>確かめられること</strong>が、良い要件のいちばんの条件です。これは1-3で学んだV字モデルの「要件定義 ⇔ 受入テスト」という対応につながっています。要件があいまいなら、受入テストで何を確かめればよいかも決められません。</p>
+
+<figure class="fig"><img src="img/2-2/fig2-2-1.png" alt="図2-2-1　あいまいな要求を、確かめられる要件にする" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-2-1</span>あいまいな要求を、確かめられる要件にする</figcaption></figure>
+<h3>言われない要求に注意する</h3>
+<p>利用者は、自分にとって当たり前のことをわざわざ口にしません。「今のExcelでは、取引先ごとに値引き率を自動で計算している」といったことが、新しいシステムに入っていなかったという失敗はよくあります。こうした<strong>潜在的な要求</strong>を拾うには、2-1で学んだ観察や、今使っている資料やツールの確認が欠かせません。</p>
+
+<h3>すべての要求は叶えられない</h3>
+<p>集めた要求をすべて実現しようとすると、予算も期間も足りません。そこで、優先順位をつけます。よく使われるのが、要求を4つに分ける<strong>MoSCoW（モスコウ）分析</strong>です。</p>
+<ul><li><strong>Must</strong>：必ず必要。なければ業務が回らない</li><li><strong>Should</strong>：できれば必要。なくても代わりの手段がある</li><li><strong>Could</strong>：あれば便利</li><li><strong>Won't</strong>：今回はやらない</li></ul>
+<p>「今回はやらないこと」を明記するのが大切なポイントです。やらないことを書いておかないと、あとから「当然入っていると思っていた」という認識のずれが起きます。</p>
+
+<figure class="fig"><img src="img/2-2/fig2-2-2.png" alt="図2-2-2　MoSCoW分析：要求に優先順位をつける" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-2-2</span>MoSCoW分析：要求に優先順位をつける</figcaption></figure>
+<h3>要求を整理する書き方：ユーザーストーリー</h3>
+<p>集めた要求を整理するとき、よく使われる書き方に<strong>ユーザーストーリー</strong>があります。次のような型で書きます。</p>
+<ul><li>「（誰）として、（何）をしたい。なぜなら（理由）だから」</li></ul>
+<p>たとえば、次のように書きます。</p>
+<ul><li>取引先の担当者として、Webから注文したい。なぜなら、FAXを送って電話で確認する手間を省きたいから</li><li>受注担当として、届いた注文をそのまま出荷指示に使いたい。なぜなら、手入力のミスをなくしたいから</li></ul>
+<p>この型の良いところは、「誰のための要求か」と「なぜ必要か」が必ず書かれる点です。理由がわかると、もっと良い実現方法が見つかったり、実は優先度が低いとわかったりします。</p>
+
+<figure class="fig"><img src="img/2-2/fig2-2-3.png" alt="図2-2-3　ユーザーストーリーの型" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-2-3</span>ユーザーストーリーの型</figcaption></figure>
+<h3>要求を要件に変える3つの問い</h3>
+<p>あいまいな要求を受け取ったら、次の3つを問いかけてみてください。</p>
+<p><strong>1. それは誰のためですか</strong></p>
+<p>「使いやすくしたい」と言われても、毎日使う担当者と、月に一度だけ使う管理者では、使いやすさの意味が違います。</p>
+<p><strong>2. どうなれば達成したと言えますか</strong></p>
+<p>「早く」なら何分以内か、「簡単に」なら何回の操作でできるのかを、数字や具体的な状態で決めます。</p>
+<p><strong>3. できなかったら、何が困りますか</strong></p>
+<p>この問いで、要求の重要度がわかります。「特に困らない」という答えなら、Couldや、今回はやらないWon't に分類できるかもしれません。</p>
+<p>この3つの問いを繰り返すことで、願いが少しずつ、確かめられる約束へと形を変えていきます。これらの問いは、AIに要件のたたき台を作らせるときにも、そのまま指示文として使えます。</p>
+
+<h3>要求を出す人は一人ではない</h3>
+<p>要件定義が難しいのは、要求を出す人が一人ではないからです。同じ受注システムでも、立場によって要求は違います。</p>
+<ul><li>経営層：受注にかかる人件費を減らしたい</li><li>受注担当：入力の手間を減らしたい、ミスを責められたくない</li><li>物流担当：出荷指示を早く受け取りたい</li><li>取引先：いつでも注文でき、納品日をすぐに知りたい</li></ul>
+<p>こうした要求は、ときにぶつかり合います。たとえば、取引先が「夜中でも注文したい」と望んでも、物流担当が夜中の注文に対応できなければ、翌朝の扱いをどうするかを決める必要があります。こうした利害を持つ人たちを<strong>ステークホルダー</strong>（利害関係者）と呼びます。要件定義では、ステークホルダーを洗い出し、それぞれの要求を聞いたうえで、全体として一番良い約束を探していきます。</p>
+<p>ステークホルダーの中には、会議に出てこない人もいます。たとえば、システムの操作は直接しなくても、そのデータをもとに月次の報告を作る経理担当者や、個人情報の扱いを確認する法務担当者です。こうした人たちの要求を後から知ると、大きな手戻りになります。要件定義の最初に「このシステムで影響を受けるのは誰か」を一覧にし、話を聞く相手に漏れがないかを確かめておきましょう。関係者の一覧は、合意を取る相手の一覧にもなります。</p>
+<p>次の2-3では、要件をさらに「機能要件」と「非機能要件」の2種類に分けて考えます。特に非機能要件は、ここで学んだ「言われない要求」の代表例です。ステークホルダーへのヒアリングでも、意識して聞かなければまず出てこないので、次の節でしっかり押さえておきましょう。</p>
+
+<figure class="fig"><img src="img/2-2/fig2-2-4.png" alt="図2-2-4　要求を出す人は一人ではない：受注システムのステークホルダー" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-2-4</span>要求を出す人は一人ではない：受注システムのステークホルダー</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに「注文処理を早くするシステムを作って」と頼むと、AIはあいまいな部分を自分で想像して埋め、それらしいものを作ってしまいます。人間の開発者なら「どういう意味ですか」と聞き返すところです。つまり、「要求」をそのまま渡すのではなく、「確かめられる要件」にしてから渡すことが、AIを使うときにもそのまま効きます。逆に、AIに「この要求であいまいな点を挙げて」と頼めば、要件を詰めるための良い壁打ち相手になります。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>要求</dfn><span>利用者や発注者が望むこと（願い）</span></li><li><dfn>要件</dfn><span>システムで実現すると合意した条件（約束）</span></li><li><dfn>潜在的な要求</dfn><span>利用者にとって当たり前すぎて、口に出されない要求</span></li><li><dfn>MoSCoW分析</dfn><span>要求をMust・Should・Could・Won'tの4つに分けて優先順位をつける方法</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>要求は「願い」、要件は「約束」である</li><li>良い要件は、できたかどうかを後から確かめられる</li><li>要求には優先順位をつけ、「今回はやらないこと」も明記する</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>「要求」と「要件」の違いを、一言ずつで説明してください。</li><li>「画面を使いやすくしてほしい」という要求は、なぜそのままでは要件にならないのでしょうか。</li><li>MoSCoW分析で、「Won't」を書いておくとよいのはなぜでしょうか。</li></ol>
+<p>（答えは次回2-3の冒頭で）</p></div></div></section>
+<section class="sec" id="s2-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">2-3</span><h2>機能要件と非機能要件</h2><span class="sn">全85回中 第10回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（2-2『「要求」と「要件」は何が違うのか』）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 「要求」と「要件」の違いを、一言ずつで説明してください。</strong></p>
+<p>答え：要求は利用者や発注者の「願い」、要件はシステムで実現すると合意した「約束」です。</p>
+<p><strong>問2. 「画面を使いやすくしてほしい」という要求は、なぜそのままでは要件にならないのでしょうか。</strong></p>
+<p>答え：「使いやすい」の意味が人によって違い、できたかどうかを後から確かめられないからです。</p>
+<p><strong>問3. MoSCoW分析で、「Won't」を書いておくとよいのはなぜでしょうか。</strong></p>
+<p>答え：後から「当然入っていると思っていた」という認識のずれが起きるのを防ぐためです。</p>
+<p>前回は、あいまいな要求を確かめられる要件に変える方法を学びました。今回は、その要件を「機能要件」と「非機能要件」の2種類に分けて考えます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>要件には「機能要件」と「非機能要件」の2種類があることを知る</li><li>非機能要件の主な項目を説明できるようになる</li><li>非機能要件が見落とされやすい理由と、その影響を理解する</li></ul>
+</div>
+<h3>「何ができるか」と「どれだけうまくできるか」</h3>
+<p>レストランにたとえてみましょう。「ラーメンとチャーハンが食べられる」は、お店が「何を提供するか」です。一方で、「注文から10分以内に出てくる」「毎日11時から22時まで開いている」「食中毒を起こさない」は、「どれだけうまく提供するか」です。お客さんの満足には、この両方が欠かせません。</p>
+<p>システムの要件も同じように2種類に分けられます。</p>
+<ul><li><strong>機能要件</strong>：システムが「何をできるか」。例：注文を登録できる、売上を集計できる</li><li><strong>非機能要件</strong>：システムが「どれだけうまく動くか」。例：画面が3秒以内に表示される、24時間使える</li></ul>
+
+<figure class="fig"><img src="img/2-3/fig2-3-1.png" alt="図2-3-1　機能要件と非機能要件：レストランにたとえると" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-3-1</span>機能要件と非機能要件：レストランにたとえると</figcaption></figure>
+<h3>非機能要件の主な項目</h3>
+<p>非機能要件には、さまざまな項目があります。代表的なものを挙げます。</p>
+<ul><li><strong>性能</strong>：画面の表示や処理にかかる時間、同時に使える人数。例：同時に100人が使っても、画面は3秒以内に表示する</li><li><strong>可用性</strong>：どれだけ止まらずに使えるか。例：平日の9時から18時は止めない、障害が起きても1時間以内に復旧する</li><li><strong>拡張性</strong>：利用者やデータが増えたときに対応できるか。例：3年後に注文数が2倍になっても動く</li><li><strong>セキュリティ</strong>：不正アクセスや情報漏えいを防げるか。例：取引先は自社の注文しか見られない</li><li><strong>運用・保守性</strong>：動かし続けやすいか、直しやすいか。例：毎日データのバックアップを取る</li><li><strong>移行性</strong>：古いシステムからデータを移せるか。例：過去5年分の注文データを引き継ぐ</li><li><strong>使いやすさ</strong>：初めての人でも迷わず使えるか。例：マニュアルなしで注文登録ができる</li></ul>
+<p>日本では、IPA（情報処理推進機構）が「非機能要求グレード」というチェックリストを公開しており、押さえるべき項目を漏れなく確認するのに役立ちます。</p>
+
+<h3>なぜ非機能要件は見落とされるのか</h3>
+<p>利用者に「新しいシステムに何を望みますか」と聞くと、出てくるのはほとんどが機能要件です。「動きが速い」「止まらない」「情報が漏れない」は、利用者にとっては当たり前すぎて、わざわざ口にしません。前回学んだ「潜在的な要求」の代表例が、非機能要件です。</p>
+<p>ところが、非機能要件はシステムの土台づくり（アーキテクチャやインフラ）に大きく影響します。「24時間365日止めない」と「平日の日中だけ動けばよい」では、必要な仕組みも費用も桁違いになります。後から変えるのが難しいので、要件定義の段階で開発者の側から積極的に確認する必要があります。</p>
+
+<h3>非機能要件は「費用とのバランス」で決める</h3>
+<p>非機能要件は「高ければ高いほど良い」わけではありません。たとえば可用性を考えてみましょう。</p>
+<ul><li>平日の日中だけ動けばよい、社内の会議室予約システム</li><li>夜中でも注文が入るネットショップ</li><li>止まると人命に関わる病院のシステム</li></ul>
+<p>この3つに同じ水準を求めるのは無駄です。止まらない仕組みを作るには、予備のサーバを用意したり、障害に備えて担当者が待機したりする必要があり、そのぶん費用がかかります。非機能要件は、<strong>求める水準と費用のバランス</strong>で決めるものなのです。</p>
+<p>そこで、発注者に「止まると、1時間あたりどれくらい困りますか」と聞いてみるのが有効です。売上が止まる、取引先に迷惑がかかる、といった影響の大きさがわかれば、どこまでお金をかけるべきかの判断がしやすくなります。</p>
+
+<h3>数字で決めておく項目の例</h3>
+<p>非機能要件も、2-2で学んだように「確かめられる形」で書くことが大切です。受注システムなら、たとえば次のように決めます。</p>
+<ul><li>性能：注文一覧の画面は、注文が10万件あっても3秒以内に表示する</li><li>可用性：月曜から土曜の8時から20時は止めない。止まった場合は2時間以内に復旧する</li><li>拡張性：取引先が今の300社から1,000社に増えても、同じ性能を保つ</li><li>セキュリティ：パスワードを一定回数間違えるとロックする。通信はすべて暗号化する</li><li>運用・保守性：データは毎日夜間にバックアップし、30日分を保管する</li></ul>
+<p>こうして数字にしておけば、テストの段階で「本当に3秒以内か」を測って確かめることができます。その場で数字が決まらない項目も、「未決事項」として書き残しておけば、決め忘れを防げます。</p>
+
+<figure class="fig"><img src="img/2-3/fig2-3-2.png" alt="図2-3-2　非機能要件の主な項目と、受注システムでの決め方の例" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-3-2</span>非機能要件の主な項目と、受注システムでの決め方の例</figcaption></figure>
+<figure class="fig"><img src="img/2-3/fig2-3-3.png" alt="図2-3-3　非機能要件は「費用とのバランス」で決める（可用性の例）" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-3-3</span>非機能要件は「費用とのバランス」で決める（可用性の例）</figcaption></figure>
+<h3>非機能要件で起きた失敗の例</h3>
+<p>非機能要件を軽く見ると、どんなことが起きるのでしょうか。よくある例を挙げます。</p>
+<ul><li>キャンペーンでアクセスが一気に増え、ネットショップの画面が表示されなくなった（性能・拡張性）</li><li>ログインの仕組みに不備があり、別の取引先の注文情報が見えてしまった（セキュリティ）</li><li>サーバが故障したが、バックアップを取っていなかったため、数日分の注文データが失われた（運用・保守性）</li></ul>
+<p>どれも、機能としては「注文を登録できる」「画面を表示できる」という要件を満たしていました。それでも、利用者や会社に大きな損害を与えています。非機能要件は目立たない分、問題が起きたときの影響が大きいのです。要件定義の段階で、「もしこうなったら」という場面を一つずつ想像し、どこまで備えるかを関係者で決めておきましょう。</p>
+<p>非機能要件の中には、法律や業界のルールで決まるものもあります。たとえば、個人情報を扱うシステムでは個人情報保護法への対応が必要ですし、帳簿に関わるデータは一定期間の保存が求められることがあります。こうした要件は、利用者の希望とは関係なく満たさなければならないため、法務や経理の担当者にも早めに確認しておくことが大切です。後から気づくと、システムの作りそのものを変えなければならない場合もあります。</p>
+<p>次の2-4では、ここまでに整理した機能要件と非機能要件を、要件定義書という一つの文書にまとめ、関係者と合意する方法を学びます。</p>
+
+<figure class="fig"><img src="img/2-3/fig2-3-4.png" alt="図2-3-4　機能は満たしていたのに起きた失敗" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-3-4</span>機能は満たしていたのに起きた失敗</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに画面や機能を作らせると、「動くもの」はすぐにできます。しかし、そのままでは「利用者が1000人になったら動くか」「他の取引先の注文が見えてしまわないか」といった非機能要件は、ほとんど考慮されません。指示しなければ、AIはその必要性を知りようがないからです。AIで開発が速くなるほど、非機能要件を人が明確に決め、AIに伝える仕事の重みが増します。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>機能要件</dfn><span>システムが何をできるかに関する要件</span></li><li><dfn>非機能要件</dfn><span>性能、可用性、セキュリティなど、システムがどれだけうまく動くかに関する要件</span></li><li><dfn>可用性</dfn><span>システムが止まらずに使える度合い</span></li><li><dfn>非機能要求グレード</dfn><span>IPAが公開している、非機能要件を整理するためのチェックリスト</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>要件には、何ができるかを決める機能要件と、どれだけうまく動くかを決める非機能要件がある</li><li>非機能要件は利用者から出にくく、開発者の側から確認する必要がある</li><li>非機能要件はシステムの土台と費用を大きく左右する</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>「取引先は自社の注文しか見られない」は、非機能要件のどの項目にあたるでしょうか。</li><li>非機能要件が、利用者へのヒアリングで出てこないのはなぜでしょうか。</li><li>AIで開発するとき、非機能要件について人が気をつけるべきことは何でしょうか。</li></ol>
+<p>（答えは次回2-4の冒頭で）</p></div></div></section>
+<section class="sec" id="s2-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">2-4</span><h2>要件定義書の書き方と合意形成</h2><span class="sn">全85回中 第11回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（2-3「機能要件と非機能要件」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 「取引先は自社の注文しか見られない」は、非機能要件のどの項目にあたるでしょうか。</strong></p>
+<p>答え：セキュリティです。</p>
+<p><strong>問2. 非機能要件が、利用者へのヒアリングで出てこないのはなぜでしょうか。</strong></p>
+<p>答え：「速い」「止まらない」「情報が漏れない」は、利用者にとって当たり前すぎて、わざわざ口に出されないからです。</p>
+<p><strong>問3. AIで開発するとき、非機能要件について人が気をつけるべきことは何でしょうか。</strong></p>
+<p>答え：AIは指示されていない非機能要件をほとんど考慮しません。人が目標をはっきり決めて、AIに伝えることが大切です。</p>
+<p>前回までで、要件の中身を整理する方法を学びました。今回は、その要件を文書にまとめ、関係者と合意する方法を見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>要件定義書に何を書くのか、その基本的な構成を知る</li><li>誤解されにくい文章を書くためのコツを学ぶ</li><li>関係者と合意し、その後の変更を管理する方法を理解する</li></ul>
+</div>
+<h3>要件定義書は「約束の記録」</h3>
+<p>2-2で、要件は「約束」だと学びました。口約束は、時間がたつと忘れたり、人によって解釈が変わったりします。そこで、関係者が同じものを見て確認できるように、約束を文書に残します。それが<strong>要件定義書</strong>です。設計、実装、テストのすべての工程が、この文書を出発点にします。</p>
+
+<h3>要件定義書の基本的な構成</h3>
+<p>書き方は会社やプロジェクトによって違いますが、おおむね次のような項目で構成されます。</p>
+<ol><li><strong>目的と背景</strong>：なぜこのシステムを作るのか。解決したい課題と、期待する効果</li><li><strong>対象範囲</strong>：どの業務、どの部署、どの利用者が対象か</li><li><strong>業務フロー（To-Be）</strong>：新しいシステムを使った、これからの業務の流れ</li><li><strong>機能要件</strong>：システムができることの一覧と、それぞれの内容</li><li><strong>非機能要件</strong>：性能、可用性、セキュリティなどの目標値</li><li><strong>前提条件と制約</strong>：予算、期限、使うべき技術、外部システムとの接続など</li><li><strong>対象外とすること</strong>：今回はやらないこと（MoSCoWのWon't）</li><li><strong>用語集</strong>：業務用語や社内用語の意味</li><li><strong>未決事項</strong>：まだ決まっていないことと、いつまでに誰が決めるか</li></ol>
+<p>特に見落とされやすいのが、「対象外とすること」と「用語集」です。同じ「受注」という言葉でも、営業部と物流部で指すタイミングが違うことは珍しくありません。</p>
+
+<figure class="fig"><img src="img/2-4/fig2-4-1.png" alt="図2-4-1　要件定義書の基本的な構成" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-4-1</span>要件定義書の基本的な構成</figcaption></figure>
+<h3>誤解されにくい文章のコツ</h3>
+<p>要件定義書は、書いた人がいなくても同じ意味に読めることが大切です。</p>
+<ul><li><strong>主語を書く</strong>：「登録できる」ではなく、「取引先の担当者は、注文を登録できる」と書く</li><li><strong>数字で書く</strong>：「すばやく表示する」ではなく、「3秒以内に表示する」と書く</li><li><strong>一文に一つのことだけ書く</strong>：複数の要件を一文に詰め込まない</li><li><strong>あいまいな言葉を避ける</strong>：「など」「適宜」「必要に応じて」は、誰が何を判断するのかがわからない</li><li><strong>例外も書く</strong>：「在庫が足りないときはどうするか」のような、うまくいかない場合の動きを決めておく</li></ul>
+
+<figure class="fig"><img src="img/2-4/fig2-4-2.png" alt="図2-4-2　誤解されにくい文章のコツ" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-4-2</span>誤解されにくい文章のコツ</figcaption></figure>
+<h3>合意形成：書いただけでは約束にならない</h3>
+<p>要件定義書は、書いただけでは「下書き」です。関係者が内容を確認し、「これで進める」と合意して初めて約束になります。</p>
+<ul><li><strong>レビュー</strong>：業務部門、情報システム部門、開発チームがそれぞれの立場から読み、疑問や漏れを指摘する</li><li><strong>承認</strong>：決定権を持つ人が、正式に内容を承認する。誰が承認したかを記録に残す</li><li><strong>変更管理</strong>：承認後に要件を変えるときは、変更の内容と理由、費用やスケジュールへの影響を確認してから決める</li></ul>
+<p>要件は、途中で変わっても構いません。問題なのは、「いつ、誰が、なぜ変えたのか」がわからなくなることです。変更の履歴を残しておけば、後から振り返ることができます。</p>
+
+<figure class="fig"><img src="img/2-4/fig2-4-3.png" alt="図2-4-3　合意形成：書いただけでは約束にならない" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-4-3</span>合意形成：書いただけでは約束にならない</figcaption></figure>
+<h3>例：機能要件を1つ書いてみる</h3>
+<p>ここまでのコツを使って、受注システムの機能要件を1つ書いてみましょう。</p>
+<p><strong>機能名：Web注文登録</strong></p>
+<ul><li>利用者：取引先の発注担当者</li><li>目的：FAXと電話による注文の手間とミスをなくす</li><li>内容：取引先の発注担当者は、商品を選び、数量と希望納品日を入力して注文を登録できる</li><li>条件：希望納品日は、注文日の翌営業日以降しか選べない</li><li>例外：在庫が足りない商品は、登録時に「在庫不足」と表示し、登録できる数量を案内する</li><li>結果：登録された注文は、受注担当の画面に5分以内に表示される</li></ul>
+<p>このように書いておくと、設計する人は画面に何が必要かがわかり、テストする人は何を確かめればよいかがわかります。</p>
+
+<figure class="fig"><img src="img/2-4/fig2-4-4.png" alt="図2-4-4　機能要件を1つ書いてみる" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図2-4-4</span>機能要件を1つ書いてみる</figcaption></figure>
+<h3>要件定義でよくある失敗</h3>
+<ul><li><strong>決める人が会議にいない</strong>：担当者だけで決めた内容が、あとで上司にひっくり返される</li><li><strong>今のやり方をそのまま写す</strong>：紙やExcelの手順をシステムにそのまま移し、かえって使いにくくなる</li><li><strong>未決事項を放置する</strong>：「あとで決める」と書いたまま誰も決めず、実装の段階で止まってしまう</li><li><strong>文書が分厚すぎる</strong>：何百ページもの文書を作った結果、誰も最後まで読まない</li></ul>
+<p>要件定義書は、完璧な文書を作ることが目的ではありません。関係者が同じ理解を持ち、同じ方向を向くための道具です。必要なことが漏れなく、しかも読み切れる分量で書かれていることが、良い要件定義書の条件です。</p>
+
+<h3>合意を取りやすくする工夫</h3>
+<p>文書を読むのが苦手な人や、忙しくて時間が取れない人もいます。合意を取りやすくするために、次のような工夫が役立ちます。</p>
+<ul><li><strong>最初に要点をまとめる</strong>：文書の冒頭に、目的と主な機能、対象外とすることを1ページでまとめる</li><li><strong>画面のイメージを見せる</strong>：文章だけでなく、画面の簡単なイメージや試作品を見せながら確認する</li><li><strong>決める項目を絞る</strong>：会議の前に「今日決めたいこと」を3つほどに絞って伝えておく</li><li><strong>決まったことをすぐ記録する</strong>：会議で決まったことは、その日のうちに議事録として共有する</li></ul>
+<p>特に画面のイメージは効果的です。文章では「わかった」と言っていた人が、画面を見たとたんに「思っていたのと違う」と気づくことはよくあります。そのずれを、作り始める前に見つけられるからです。</p>
+<p>合意が取れたら、要件定義書は「完成」ではなく「最初の版」になります。版の番号と日付、主な変更点を文書の先頭に記録しておけば、関係者がいつでも最新の内容を確かめられます。古い版を印刷して持っている人が、古い内容のまま話を進めてしまうといったすれ違いも防げます。要件定義書は、プロジェクトが続くかぎり育てていく文書なのです。</p>
+<p>これで第2章「要件定義」は終わりです。2-1で業務を理解し、2-2で要求を要件に変え、2-3で機能と非機能に分け、2-4で文書にまとめて合意する、という一連の流れを振り返っておきましょう。次の第3章では、合意した要件をもとに、システムの形を決める「設計」に進みます。要件定義書が、設計の出発点としてどのように使われるのかにも注目してください。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AI時代には、要件定義書に「人との約束」に加えて「AIへの指示書」という役割が加わります。主語があり、数字で書かれ、例外まで決められた要件定義書は、そのままAIに読ませて設計や実装のたたき台を作らせることができます。この節で学んだ「誤解されにくい文章のコツ」は、そのままAIに伝わりやすい文章のコツでもあるのです。この考え方を発展させたのが、第9章で学ぶ仕様駆動開発（SDD）です。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>要件定義書</dfn><span>関係者が合意した要件をまとめた文書</span></li><li><dfn>対象範囲（スコープ）</dfn><span>システムが扱う業務や利用者の範囲</span></li><li><dfn>レビュー</dfn><span>関係者が文書を読み、疑問や漏れを指摘すること</span></li><li><dfn>変更管理</dfn><span>合意後の要件の変更を、影響を確認して記録しながら決めること</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>要件定義書は、関係者の約束を記録した文書であり、後のすべての工程の出発点になる</li><li>主語を書き、数字で書き、例外まで決めると、誤解されにくくなる</li><li>レビューと承認で約束になり、その後の変更は履歴を残して管理する</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>要件定義書に「用語集」を入れるとよいのはなぜでしょうか。</li><li>「必要に応じて通知する」という書き方の問題点は何でしょうか。</li><li>承認後に要件を変更するとき、確認すべきことは何でしょうか。</li></ol>
+<p>（答えは次回3-1の冒頭で）</p></div></div></section>
+<div class="chapter" id="p1c2" style="--c:#1F5FA8"><h2>第3章　設計</h2><p class="aim"><span>この章の狙い</span>要件をシステムの形に落とし込む考え方と、設計書の役割を理解する。</p><ol class="ch-toc"><li><a href="#s3-1"><b>3-1</b>アーキテクチャ設計：システムの骨格を決める</a></li><li><a href="#s3-2"><b>3-2</b>データ設計：データベースとデータモデル</a></li><li><a href="#s3-3"><b>3-3</b>画面設計とAPI設計</a></li><li><a href="#s3-4"><b>3-4</b>設計書は誰のために書くのか</a></li></ol></div>
+<section class="sec" id="s3-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">3-1</span><h2>アーキテクチャ設計：システムの骨格を決める</h2><span class="sn">全85回中 第12回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（2-4「要件定義書の書き方と合意形成」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 要件定義書に「用語集」を入れるとよいのはなぜでしょうか。</strong></p>
+<p>答え：同じ言葉でも、部署や人によって指す意味が違うことがあるからです。言葉の意味をそろえておけば、読み違いによるずれを防げます。</p>
+<p><strong>問2. 「必要に応じて通知する」という書き方の問題点は何でしょうか。</strong></p>
+<p>答え：誰が、どんなときに「必要」と判断するのかがわからないことです。通知する条件と相手を具体的に書く必要があります。</p>
+<p><strong>問3. 承認後に要件を変更するとき、確認すべきことは何でしょうか。</strong></p>
+<p>答え：変更の内容と理由、そして費用やスケジュールへの影響です。確認したうえで関係者が決め、変更の履歴を残します。</p>
+<p>前回で、第2章「要件定義」が終わりました。今回から第3章「設計」に入ります。合意した要件をもとに、まずはシステム全体の骨格を決めるところから始めましょう。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>「設計」が要件定義と実装のあいだで何をする工程なのかを知る</li><li>アーキテクチャ（システムの骨格）の代表的な形を説明できるようになる</li><li>非機能要件をもとに、構成を選ぶ考え方を身につける</li></ul>
+</div>
+<h3>設計は「何を」を「どう」に変える仕事</h3>
+<p>要件定義で決めたのは、システムが「何をするか」でした。設計では、それを「どうやって実現するか」に変えていきます。家づくりにたとえると、要件定義は「家族4人で住む、日当たりのよいリビングがほしい」という希望をまとめる段階です。設計は、その希望をもとに、柱や壁の位置、部屋の配置、配線や配管を図面に落とし込む段階にあたります。</p>
+<p>1-3で学んだとおり、設計は大きく2つに分けられます。</p>
+<ul><li><strong>基本設計</strong>：利用者から見える部分を決める。画面、機能、扱うデータ、全体の構成など</li><li><strong>詳細設計</strong>：プログラムの内部を決める。処理の手順、部品の分け方など</li></ul>
+<p>第3章では、基本設計を中心に、システムの骨格、データ、画面とAPIの順に見ていきます。今回はその最初、システム全体の骨格を決める<strong>アーキテクチャ設計</strong>です。</p>
+
+<figure class="fig"><img src="img/3-1/fig3-1-1.png" alt="図3-1-1　設計は「何を」を「どう」に変える仕事" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-1-1</span>設計は「何を」を「どう」に変える仕事</figcaption></figure>
+<h3>アーキテクチャとは「骨格」のこと</h3>
+<p>アーキテクチャは、もともと「建築」を意味する言葉です。システム開発では、システムをどんな部品に分け、それぞれをどうつなぐかという、全体の骨格を指します。</p>
+<p>家の柱や基礎をあとから動かすのが大変なように、アーキテクチャもあとから変えるのが大変です。画面のボタンの色は明日でも変えられますが、「データをどこに置くか」「部品をどう分けるか」を後で変えようとすると、多くの部分を作り直すことになります。だからこそ、設計の早い段階で、よく考えて決める必要があるのです。</p>
+
+<h3>代表的な形：3層構造</h3>
+<p>業務システムやWebサービスで最もよく使われるのが、システムを3つの層に分ける<strong>3層構造</strong>です。</p>
+<ul><li><strong>プレゼンテーション層</strong>：利用者が見て操作する画面。ブラウザやスマートフォンのアプリ</li><li><strong>アプリケーション層</strong>：業務のルールにしたがって処理をする部分。「在庫が足りなければ注文を受け付けない」といった判断をする</li><li><strong>データ層</strong>：データを保存し、取り出す部分。データベースがここにあたる</li></ul>
+<p>受注システムで考えてみましょう。取引先がブラウザで注文を入力すると（プレゼンテーション層）、サーバのプログラムが在庫を確認して注文を受け付け（アプリケーション層）、注文の内容をデータベースに保存します（データ層）。</p>
+<p>層に分けておくと、それぞれを別々に変えやすくなります。たとえば、画面をスマートフォン向けに作り直しても、業務のルールやデータの保存方法には手を入れずに済みます。役割ごとに担当者を分けて、同時に作業を進めることもできます。</p>
+
+<figure class="fig"><img src="img/3-1/fig3-1-2.png" alt="図3-1-2　3層構造：受注システムで注文が届くまで" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-1-2</span>3層構造：受注システムで注文が届くまで</figcaption></figure>
+<h3>1つにまとめるか、小さく分けるか</h3>
+<p>アーキテクチャを考えるとき、もう一つの大きな分かれ道が、システムを1つのかたまりとして作るか、小さなサービスに分けて作るかです。</p>
+<ul><li><strong>モノリス</strong>：システム全体を1つのプログラムとして作る。作りやすく、動かすのも簡単。一方で、大きくなると一部の変更が全体に影響しやすい</li><li><strong>マイクロサービス</strong>：「注文」「在庫」「請求」のように機能ごとに小さなサービスに分け、通信でつなぐ。部分ごとに変更や増強ができる。一方で、全体のしくみが複雑になり、運用の手間が増える</li></ul>
+<p>マイクロサービスは大規模なWebサービスで使われることが多く、新しくて優れた方法に見えるかもしれません。しかし、小さなチームで作る中小規模のシステムには、モノリスのほうが向いていることがほとんどです。まずはモノリスで作り、規模が大きくなって困りごとが出てきたら分けることを考える、という進め方がよく勧められます。</p>
+
+<figure class="fig"><img src="img/3-1/fig3-1-3.png" alt="図3-1-3　モノリスとマイクロサービス" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-1-3</span>モノリスとマイクロサービス</figcaption></figure>
+<h3>構成を選ぶ手がかりは非機能要件</h3>
+<p>どのアーキテクチャを選ぶかは、好みや流行ではなく、要件で決めます。特に手がかりになるのが、2-3で学んだ非機能要件です。</p>
+<ul><li><strong>性能・拡張性</strong>：利用者が急に増えても耐えられるか。サーバを増やせる構成にするか</li><li><strong>可用性</strong>：どれだけ止まってはいけないか。予備のサーバを用意するか</li><li><strong>セキュリティ</strong>：外部に公開する部分と、社内だけで使う部分を分けるか</li><li><strong>運用・保守性</strong>：誰が、どれくらいの人数で動かし続けるのか</li><li><strong>費用</strong>：構成が複雑になるほど、作る費用も動かす費用も上がる</li></ul>
+<p>どの構成にも、良い点と悪い点があります。アーキテクチャ設計とは、要件と予算、チームの力量を見ながら、どの良さを取り、どの弱さを受け入れるかを決める仕事だと言えます。このように、何かを取れば別の何かを手放すことになる関係を<strong>トレードオフ</strong>と呼びます。</p>
+
+<figure class="fig"><img src="img/3-1/fig3-1-4.png" alt="図3-1-4　構成は非機能要件から選ぶ：選ぶものと、手放すもの" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-1-4</span>構成は非機能要件から選ぶ：選ぶものと、手放すもの</figcaption></figure>
+<h3>決めた理由を残しておく</h3>
+<p>アーキテクチャを決めたら、「何を選んだか」だけでなく「なぜそれを選んだか」も記録しておきましょう。たとえば「利用者は社内の50人程度で、運用担当も1人なので、モノリスで作る。取引先への公開を始める段階で構成を見直す」のように書いておきます。</p>
+<p>理由が残っていないと、数年後に担当者が変わったとき、「なぜこんな古い作りなのか」と誤解されたり、前提が変わったことに誰も気づかなかったりします。決定とその理由を短くまとめた記録は、後から加わる人への大切な引き継ぎになります。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに「受注システムを作って」と頼むと、AIはそれらしい構成を自動で選んでコードを書き始めます。しかし、その構成が自分たちの非機能要件や予算に合っているかまでは、AIは判断してくれません。AIに作業を任せる前に、人が骨格を決め、その理由と一緒にAIに伝えることが大切です。第12章では、AIに複数のアーキテクチャ案を出させ、比較検討に使う方法を学びます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>アーキテクチャ</dfn><span>システムをどんな部品に分け、どうつなぐかという全体の骨格</span></li><li><dfn>3層構造</dfn><span>システムを画面、業務処理、データの3つの層に分ける構成</span></li><li><dfn>モノリス</dfn><span>システム全体を1つのプログラムとして作る構成</span></li><li><dfn>マイクロサービス</dfn><span>機能ごとに小さなサービスに分け、通信でつなぐ構成</span></li><li><dfn>トレードオフ</dfn><span>何かを得ると、別の何かを手放すことになる関係</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>設計は、要件定義で決めた「何を」を、「どう実現するか」に変える工程である</li><li>アーキテクチャは後から変えにくいので、早い段階で、決めた理由と一緒に記録する</li><li>構成は流行ではなく、非機能要件と予算、チームの力量から選ぶ</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>3層構造の3つの層の名前と、それぞれの役割を答えてください。</li><li>小さなチームで作る中小規模のシステムに、モノリスが向いていることが多いのはなぜでしょうか。</li><li>アーキテクチャを決めたときに、「なぜそれを選んだか」を記録しておくとよいのはなぜでしょうか。</li></ol>
+<p>（答えは次回3-2の冒頭で）</p></div></div></section>
+<section class="sec" id="s3-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">3-2</span><h2>データ設計：データベースとデータモデル</h2><span class="sn">全85回中 第13回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（3-1「アーキテクチャ設計：システムの骨格を決める」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 3層構造の3つの層の名前と、それぞれの役割を答えてください。</strong></p>
+<p>答え：利用者が見て操作する画面のプレゼンテーション層、業務のルールにしたがって処理をするアプリケーション層、データを保存して取り出すデータ層です。</p>
+<p><strong>問2. 小さなチームで作る中小規模のシステムに、モノリスが向いていることが多いのはなぜでしょうか。</strong></p>
+<p>答え：作るのも動かすのも簡単だからです。マイクロサービスは部分ごとに変更しやすい反面、しくみが複雑になり、運用の手間が増えます。</p>
+<p><strong>問3. アーキテクチャを決めたときに、「なぜそれを選んだか」を記録しておくとよいのはなぜでしょうか。</strong></p>
+<p>答え：担当者が変わったときに誤解を防ぎ、前提が変わったら見直すべきだと気づけるからです。</p>
+<p>前回は、システム全体の骨格を決めるアーキテクチャ設計を学びました。今回は、その骨格のなかで最も長生きする部分、データの設計を見ていきます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>データ設計がシステムの寿命を左右する理由を知る</li><li>データベースとデータモデルの基本的な考え方を理解する</li><li>「同じ情報は1か所にだけ持つ」という原則を身につける</li></ul>
+</div>
+<h3>プログラムは作り直せても、データは残る</h3>
+<p>システムを10年使っていると、画面は何度も作り直され、プログラムも別の言語で書き直されることがあります。しかし、その間ずっと引き継がれていくものがあります。取引先の一覧、過去の注文、売上の記録といった<strong>データ</strong>です。</p>
+<p>データの持ち方がまずいと、後から直すのはとても大変です。すでに何十万件も溜まったデータを、正しい形に移し替えなければならないからです。0-2で「データの持ち方や機能の分け方がシステムの寿命を左右する」と書いたのは、このためです。データ設計は、目立たないけれど、設計のなかで最も重要な仕事の一つです。</p>
+
+<figure class="fig"><img src="img/3-2/fig3-2-1.png" alt="図3-2-1　プログラムは作り直せても、データは残る" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-2-1</span>プログラムは作り直せても、データは残る</figcaption></figure>
+<h3>データベースは「表」の集まり</h3>
+<p>業務システムでよく使われる<strong>リレーショナルデータベース</strong>は、データを表の形で保存します。Excelのシートを思い浮かべるとわかりやすいでしょう。</p>
+<ul><li><strong>テーブル</strong>：1つの表。「取引先」「商品」「注文」のように、扱うものごとに1つ作る</li><li><strong>行</strong>：1件分のデータ。取引先テーブルなら、1行が1社</li><li><strong>列</strong>：データの項目。会社名、住所、電話番号など</li><li><strong>主キー</strong>：1行を確実に見分けるための番号。取引先コードや注文番号など</li></ul>
+<p>テーブルどうしは、番号でつながります。たとえば注文テーブルには、取引先の名前や住所をそのまま書かず、「取引先コード」だけを書いておきます。必要なときに、その番号で取引先テーブルを引けば、名前も住所もわかるからです。</p>
+
+<figure class="fig"><img src="img/3-2/fig3-2-2.png" alt="図3-2-2　データベースは「表」の集まり。表どうしは番号でつながる" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-2-2</span>データベースは「表」の集まり。表どうしは番号でつながる</figcaption></figure>
+<h3>データモデル：ものと、ものの関係を描く</h3>
+<p>テーブルを作る前に、業務に登場する「もの」と、その関係を整理します。これを<strong>データモデル</strong>と呼び、箱と線で描いた図を<strong>ER図</strong>と呼びます。Eは「もの（エンティティ）」、Rは「関係（リレーションシップ）」の頭文字です。</p>
+<p>受注システムなら、登場する「もの」は次のように整理できます。</p>
+<ul><li><strong>取引先</strong>：注文してくれる会社</li><li><strong>商品</strong>：販売している品物</li><li><strong>注文</strong>：いつ、どの取引先から受けたか</li><li><strong>注文明細</strong>：その注文で、どの商品を何個頼まれたか</li></ul>
+<p>関係を考えるときは、「1つに対していくつか」を確かめます。1社の取引先は何回も注文するので、取引先と注文は「1対多」です。1回の注文には複数の商品が含まれるので、注文と注文明細も「1対多」になります。この「いくつか」の読み違いは、後から直すのが特に大変な間違いの一つです。</p>
+
+<figure class="fig"><img src="img/3-2/fig3-2-3.png" alt="図3-2-3　受注システムのデータモデル（ER図）" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-2-3</span>受注システムのデータモデル（ER図）</figcaption></figure>
+<h3>同じ情報は1か所にだけ持つ</h3>
+<p>データ設計で最も大切な原則は、<strong>同じ情報を何か所にも持たない</strong>ことです。</p>
+<p>たとえば、注文のたびに取引先の住所を注文テーブルへ書き写していたとします。取引先が引っ越したら、過去の注文すべての住所を書き換えなければなりません。書き換え漏れがあれば、同じ会社なのに住所が2つある、という矛盾が生まれます。住所を取引先テーブルの1か所にだけ持ち、注文からは取引先コードで参照すれば、書き換えは1回で済みます。</p>
+<p>このように、データの重複をなくして矛盾が起きにくい形に整えることを<strong>正規化</strong>と呼びます。</p>
+<p>ただし、あえて書き写すべきデータもあります。代表的なのが、注文したときの商品の価格です。商品テーブルの価格は、値上げのたびに変わります。過去の注文の金額まで一緒に変わってしまっては困るので、注文明細には「注文したときの価格」を記録しておきます。「今の値」を知りたいのか、「その時点の値」を残したいのかを考えることが、データ設計のコツです。</p>
+
+<figure class="fig"><img src="img/3-2/fig3-2-4.png" alt="図3-2-4　同じ情報は1か所にだけ持つ（正規化）" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-2-4</span>同じ情報は1か所にだけ持つ（正規化）</figcaption></figure>
+<h3>データ設計でよくある失敗</h3>
+<ul><li><strong>何でも入る「備考」欄に頼る</strong>：大事な情報が備考に自由に書かれ、後で集計も検索もできなくなる</li><li><strong>1つの列に複数の値を入れる</strong>：「電話番号」の列に会社と携帯の番号を並べて入れ、どちらがどちらかわからなくなる</li><li><strong>消してはいけないデータを消す</strong>：取引をやめた取引先を削除したら、過去の注文の取引先がわからなくなった</li><li><strong>名前の付け方がばらばら</strong>：同じ意味の項目が、テーブルごとに別の名前になっている</li></ul>
+<p>特に3つ目の失敗はよく起こります。取引をやめた取引先は削除せず、「取引終了」という状態にして残すのが一般的です。データを消すかどうかは、業務の担当者と一緒に決めるべき大事な判断です。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIに画面と機能を説明すると、テーブルの設計まで一気に作ってくれます。ただし、AIは業務の細かな事情を知りません。「取引をやめた取引先も過去の注文のために残す」「注文時の価格を記録する」といった判断は、業務を理解している人が確かめる必要があります。画面やプログラムは後から作り直しやすくても、データの形の間違いは長く残ります。AIが出したデータモデルこそ、人が時間をかけてレビューしましょう。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>リレーショナルデータベース</dfn><span>データを表の形で保存し、表どうしを番号でつなぐデータベース</span></li><li><dfn>主キー</dfn><span>テーブルの1行を確実に見分けるための項目</span></li><li><dfn>データモデル</dfn><span>業務に登場するものと、その関係を整理したもの。図にしたものをER図と呼ぶ</span></li><li><dfn>正規化</dfn><span>データの重複をなくし、矛盾が起きにくい形に整えること</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>データはプログラムより長生きするので、データの設計がシステムの寿命を左右する</li><li>業務に登場する「もの」と「1対多」などの関係を整理してから、テーブルを作る</li><li>同じ情報は1か所にだけ持つ。ただし「その時点の値」は記録として残す</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>注文テーブルに取引先の住所を毎回書き写すと、どんな問題が起きるでしょうか。</li><li>注文明細に「注文したときの価格」を記録しておくのはなぜでしょうか。</li><li>取引をやめた取引先のデータを削除せずに残すのは、なぜでしょうか。</li></ol>
+<p>（答えは次回3-3の冒頭で）</p></div></div></section>
+<section class="sec" id="s3-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">3-3</span><h2>画面設計とAPI設計</h2><span class="sn">全85回中 第14回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（3-2「データ設計：データベースとデータモデル」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. 注文テーブルに取引先の住所を毎回書き写すと、どんな問題が起きるでしょうか。</strong></p>
+<p>答え：取引先が引っ越したときに、過去の注文すべてを書き換える必要があり、書き換え漏れがあると同じ会社に住所が2つある矛盾が生まれます。</p>
+<p><strong>問2. 注文明細に「注文したときの価格」を記録しておくのはなぜでしょうか。</strong></p>
+<p>答え：商品の価格は値上げなどで変わるため、記録しておかないと過去の注文の金額まで変わってしまうからです。</p>
+<p><strong>問3. 取引をやめた取引先のデータを削除せずに残すのは、なぜでしょうか。</strong></p>
+<p>答え：削除すると、その取引先から受けた過去の注文が、どこからの注文だったのかわからなくなるからです。</p>
+<p>前回は、システムの中にしまわれるデータの形を決めました。今回は、利用者がそのデータに触れる入り口である「画面」と、部品どうしがデータをやり取りする約束である「API」を設計します。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>画面設計で決めることと、その進め方を知る</li><li>APIが「部品どうしの約束」であることを理解する</li><li>画面とAPIを、利用者の操作の流れからそろえて考える方法を学ぶ</li></ul>
+</div>
+<h3>画面設計：利用者の「入り口」を決める</h3>
+<p>利用者にとって、システムとは画面のことです。どれだけ中身がよくできていても、画面がわかりにくければ「使えないシステム」と言われてしまいます。画面設計では、おおむね次の順に決めていきます。</p>
+<ol><li><strong>画面一覧</strong>：どんな画面が必要かを洗い出す。受注システムなら、ログイン、商品一覧、注文入力、注文確認、注文履歴など</li><li><strong>画面遷移図</strong>：どの画面からどの画面へ移るのかを、矢印でつないで描く</li><li><strong>ワイヤーフレーム</strong>：1つの画面に何をどこに置くかを、線と四角だけで描いた設計図</li><li><strong>項目の定義</strong>：入力欄ごとに、必須かどうか、文字数、選べる値などを決める</li></ol>
+<p>ワイヤーフレームの段階では、色や飾りは決めません。まずは「何が、どこにあるか」だけを決め、利用者に見てもらいます。2-4で学んだとおり、文章では「わかった」と言っていた人も、画面のイメージを見たとたんに「思っていたのと違う」と気づくことがよくあるからです。</p>
+
+<figure class="fig"><img src="img/3-3/fig3-3-1.png" alt="図3-3-1　画面設計の進め方" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-3-1</span>画面設計の進め方</figcaption></figure>
+<figure class="fig"><img src="img/3-3/fig3-3-2.png" alt="図3-3-2　受注システムの画面遷移図" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-3-2</span>受注システムの画面遷移図</figcaption></figure>
+<h3>使いやすい画面にするための原則</h3>
+<ul><li><strong>利用者の作業の順に並べる</strong>：紙の注文書で上から書いていた順番があるなら、その順に入力欄を並べる</li><li><strong>入力を減らす</strong>：取引先名は、ログインした会社から自動で入れる。選べるものは選択式にする</li><li><strong>間違えたときに、何をすればよいかを伝える</strong>：「エラーです」ではなく、「希望納品日は翌営業日以降を選んでください」と伝える</li><li><strong>見た目と言葉をそろえる</strong>：ある画面で「登録」と呼んだボタンを、別の画面で「保存」と呼ばない</li></ul>
+<p>使いやすさは、作り手の感覚ではなく、利用者の一日の動きから考えます。1-1で学んだ「動くもの」と「使われるもの」の違いを生むのは、多くの場合この画面です。</p>
+
+<h3>APIは「部品どうしの約束」</h3>
+<p>3-1で学んだように、システムは画面、業務処理、データの層に分かれています。画面からサーバに「この注文を登録して」と頼んだり、「注文の一覧をください」と頼んだりするとき、その頼み方の約束を<strong>API</strong>と呼びます。</p>
+<p>レストランにたとえると、APIは注文票の書式のようなものです。お客さんは厨房の中を知らなくても、決まった書式で注文票を書けば料理が出てきます。厨房の側も、注文票の書式さえ守っていれば、調理の手順を自由に変えられます。</p>
+<p>APIには、次の4つを決めます。</p>
+<ul><li><strong>何を頼むか</strong>：注文を登録する、注文の一覧を取り出す、など</li><li><strong>何を渡すか</strong>：商品コード、数量、希望納品日など、頼むときに必要な情報</li><li><strong>何が返ってくるか</strong>：登録された注文番号、注文の一覧など</li><li><strong>うまくいかないときどうなるか</strong>：在庫不足、入力の誤り、ログインしていない場合など</li></ul>
+<p>このうち見落とされやすいのが4つ目です。うまくいく場合だけを決めておくと、在庫不足のときに画面に何も表示されない、といった問題が起きます。</p>
+
+<figure class="fig"><img src="img/3-3/fig3-3-3.png" alt="図3-3-3　APIは「部品どうしの約束」：レストランの注文票にたとえると" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-3-3</span>APIは「部品どうしの約束」：レストランの注文票にたとえると</figcaption></figure>
+<h3>APIを決めると、分担して作れる</h3>
+<p>APIを先に決めておくと、画面を作る人とサーバを作る人が、同時に作業を進められます。お互いが約束どおりに作れば、最後につないだときに動くからです。</p>
+<p>APIは、社内の部品どうしだけでなく、外部のシステムとつなぐときにも使われます。地図サービスの地図を自社の画面に表示したり、決済サービスでカードの支払いを受け付けたりできるのは、それぞれのサービスがAPIを公開しているからです。</p>
+<p>一方で、いったん公開したAPIは、気軽に変えられません。使っている側のシステムが動かなくなるからです。APIを変えるときは、古い約束もしばらく残しておき、新しい約束へ移ってもらう期間を設けるのが一般的です。</p>
+
+<h3>画面とAPIは、操作の流れでそろえる</h3>
+<p>画面とAPIは、別々に考えるとずれが生まれます。おすすめは、利用者の操作を1つずつ追いかけながら、両方を一緒に確かめる方法です。</p>
+<ol><li>取引先が商品一覧の画面を開く：商品の一覧を取り出すAPIが必要</li><li>商品を選んで数量を入力し、確認ボタンを押す：在庫を確かめるAPIが必要</li><li>注文を確定する：注文を登録するAPIが必要。在庫不足なら、その旨を返す</li></ol>
+<p>こうして操作の流れをたどると、必要なAPIの漏れや、画面に表示すべきメッセージの漏れに気づけます。</p>
+
+<figure class="fig"><img src="img/3-3/fig3-3-4.png" alt="図3-3-4　利用者の操作をたどって、画面とAPIを一緒に確かめる" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-3-4</span>利用者の操作をたどって、画面とAPIを一緒に確かめる</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIは、画面のイメージやAPIの定義を数分で作れます。ワイヤーフレームを描く代わりに、動く試作品をAIに作らせて利用者に触ってもらう、という進め方も現実的になりました。ただし、AIが作る画面は「よくある画面」になりがちで、現場の作業の順番や言葉づかいまでは反映されません。また、APIの「うまくいかないとき」の扱いは、AIが省略しやすい部分です。人が業務の流れに照らして確かめましょう。第12章で、API設計のたたき台をAIで作る方法を学びます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>画面遷移図</dfn><span>どの画面からどの画面へ移るのかを矢印でつないだ図</span></li><li><dfn>ワイヤーフレーム</dfn><span>画面のどこに何を置くかを、線と四角だけで描いた設計図</span></li><li><dfn>API</dfn><span>部品やシステムどうしが、データや処理をやり取りするための約束</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>画面設計は、画面一覧、画面遷移、ワイヤーフレーム、項目の定義の順に進め、早めに利用者に見せる</li><li>APIは部品どうしの約束で、うまくいかないときの扱いまで決めておく</li><li>画面とAPIは、利用者の操作の流れを追いかけながら一緒に確かめる</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>ワイヤーフレームの段階で、色や飾りを決めないのはなぜでしょうか。</li><li>APIで決めておく4つのことのうち、見落とされやすいのはどれでしょうか。</li><li>いったん公開したAPIを、気軽に変えられないのはなぜでしょうか。</li></ol>
+<p>（答えは次回3-4の冒頭で）</p></div></div></section>
+<section class="sec" id="s3-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">3-4</span><h2>設計書は誰のために書くのか</h2><span class="sn">全85回中 第15回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（3-3「画面設計とAPI設計」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p>
+<p><strong>問1. ワイヤーフレームの段階で、色や飾りを決めないのはなぜでしょうか。</strong></p>
+<p>答え：まずは「何が、どこにあるか」に集中して決め、利用者に早く見てもらうためです。見た目は、配置が固まってから決めれば十分です。</p>
+<p><strong>問2. APIで決めておく4つのことのうち、見落とされやすいのはどれでしょうか。</strong></p>
+<p>答え：「うまくいかないときどうなるか」です。在庫不足や入力の誤りなどの扱いを決めておかないと、画面に何も表示されないといった問題が起きます。</p>
+<p><strong>問3. いったん公開したAPIを、気軽に変えられないのはなぜでしょうか。</strong></p>
+<p>答え：そのAPIを使っている側のシステムが、約束が変わったとたんに動かなくなるからです。</p>
+<p>3-1から3-3で、骨格、データ、画面とAPIの設計を学びました。第3章の最後となる今回は、そうして決めたことを書き残す「設計書」について考えます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>設計書の読み手が誰なのかを知る</li><li>設計書に書くべきことと、書かなくてよいことを見分けられるようになる</li><li>設計書を「書いて終わり」にしないための工夫を学ぶ</li></ul>
+</div>
+<h3>設計書がないと、何が起きるか</h3>
+<p>ある会社で、5年前に作った受注システムに機能を追加することになりました。作った担当者はすでに退職しています。設計書は残っておらず、プログラムを読んでも「なぜここで注文を2つに分けているのか」がわかりません。結局、怖くて触れない部分を避けながら機能を追加し、システムはさらに複雑になってしまいました。</p>
+<p>これは珍しい話ではありません。設計で決めたことは、作った人の頭の中にしかないと、その人がいなくなった瞬間に失われます。<strong>設計書</strong>は、決めたことを、作った人がいなくても伝わる形で残すための文書です。</p>
+
+<h3>設計書の読み手は誰か</h3>
+<p>設計書を書く前に、まず読み手を考えます。読み手によって、知りたいことが違うからです。</p>
+<ul><li><strong>実装する人</strong>：何を、どう作ればよいか。画面の項目、APIの約束、テーブルの定義</li><li><strong>テストする人</strong>：何が正しい動きなのか。入力のルールや、うまくいかないときの動き</li><li><strong>運用・保守する人</strong>：全体がどうつながっているか。障害が起きたときにどこを見ればよいか</li><li><strong>発注者</strong>：要件どおりに作られる計画になっているか</li><li><strong>未来の自分</strong>：半年後の自分は、今の自分が考えたことをほとんど覚えていない</li></ul>
+<p>なかでも大切なのが、運用・保守する人と未来の自分です。1-3で学んだとおり、システムの一生で最も長いのは運用・保守の期間です。設計書がいちばん長く、いちばん多く読まれるのは、作っている最中ではなく、作り終えたあとなのです。</p>
+
+<figure class="fig"><img src="img/3-4/fig3-4-1.png" alt="図3-4-1　設計書の読み手は誰か" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-4-1</span>設計書の読み手は誰か</figcaption></figure>
+<h3>書くべきことと、書かなくてよいこと</h3>
+<p>設計書は、分厚ければよいわけではありません。2-4の要件定義書と同じく、読み切れない文書は読まれません。</p>
+<p>必ず書いておきたいのは、次のようなことです。</p>
+<ul><li><strong>全体の図</strong>：システムの構成と、部品どうしのつながり</li><li><strong>決めたことと、その理由</strong>：なぜこの構成にしたのか、なぜこのデータの持ち方にしたのか</li><li><strong>約束ごと</strong>：APIの定義、テーブルの定義、画面の項目とルール</li><li><strong>例外の扱い</strong>：うまくいかないとき、どう動くのか</li></ul>
+<p>一方で、プログラムを読めばすぐにわかることを、文章で細かく書き写す必要はありません。プログラムと設計書の二重管理になり、片方だけが更新されてずれていくからです。プログラムからは読み取れない「なぜ」を書くことに力を注ぎましょう。</p>
+
+<figure class="fig"><img src="img/3-4/fig3-4-2.png" alt="図3-4-2　設計書がいちばん読まれるのは、作り終えたあと" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-4-2</span>設計書がいちばん読まれるのは、作り終えたあと</figcaption></figure>
+<figure class="fig"><img src="img/3-4/fig3-4-3.png" alt="図3-4-3　設計書に書くこと、書かなくてよいこと" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-4-3</span>設計書に書くこと、書かなくてよいこと</figcaption></figure>
+<h3>設計書がすぐに古くなる問題</h3>
+<p>設計書で最もよく起きる問題は、作った当初は正しかったのに、改修のたびに更新されず、実際のシステムとずれていくことです。古い設計書は、ないよりも悪い場合があります。読んだ人が、間違った前提で作業してしまうからです。</p>
+<p>設計書を生きた文書にするために、次の工夫が役立ちます。</p>
+<ul><li><strong>プログラムの近くに置く</strong>：設計書をプログラムと同じ場所で管理し、変更するときに一緒に目に入るようにする</li><li><strong>更新をルールにする</strong>：設計に関わる変更では、設計書の更新もレビューで確かめる</li><li><strong>変更の履歴を残す</strong>：いつ、何を、なぜ変えたのかを書いておく</li><li><strong>小さく分ける</strong>：巨大な1冊ではなく、テーマごとの短い文書に分けると、更新しやすい</li></ul>
+<p>特に1つ目と2つ目は効果的です。設計書の更新を「誰かが気づいたらやる仕事」にしておくと、必ず後回しになります。</p>
+
+<figure class="fig"><img src="img/3-4/fig3-4-4.png" alt="図3-4-4　設計書を「生きた文書」に保つ" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図3-4-4</span>設計書を「生きた文書」に保つ</figcaption></figure>
+<h3>第3章のふりかえり</h3>
+<p>これで第3章「設計」は終わりです。3-1でシステムの骨格を決め、3-2でデータの形を決め、3-3で画面とAPIを決め、3-4でそれを読み手に伝わる形で残す、という流れを振り返っておきましょう。どの節にも共通していたのは、「後から変えにくいものほど、早く、理由と一緒に決める」という考え方です。</p>
+<p>次の第4章では、いよいよ設計をもとにプログラムを書く「実装」に入ります。</p>
+
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AI時代の設計書には、もう一人の大切な読み手が加わります。AIです。コーディングエージェントにプログラムを書かせるとき、構成やデータの持ち方、APIの約束をまとめた文書を渡すと、AIはそれに沿ったコードを書きます。渡さなければ、AIはその場の推測で作ります。設計書の「なぜ」が書かれていれば、AIが設計の意図からはずれた変更をしようとしたときにも、人が気づきやすくなります。設計書は、人のための記録であると同時に、AIへの指示書でもあるのです。この考え方は、第9章の仕様駆動開発（SDD）とコンテキストエンジニアリングで詳しく学びます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>設計書</dfn><span>設計で決めたことを、作った人がいなくても伝わる形で残した文書</span></li><li><dfn>二重管理</dfn><span>同じ内容を2か所で管理すること。片方だけが更新されて、ずれが生まれやすい</span></li><li><dfn>運用・保守</dfn><span>完成したシステムを動かし続け、直し、改善していく仕事</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>設計書がいちばん長く読まれるのは、作り終えたあとの運用・保守の期間である</li><li>プログラムを読めばわかることより、全体の図と「なぜ」を書く</li><li>設計書はプログラムの近くに置き、更新をルールにして、生きた文書に保つ</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>設計書が最も長く、多く読まれるのは、どの期間でしょうか。</li><li>プログラムを読めばわかることを、設計書に細かく書き写さないほうがよいのはなぜでしょうか。</li><li>AI時代に、設計書に加わる新しい読み手は誰でしょうか。</li></ol>
+<p>（答えは次回4-1の冒頭で）</p></div></div></section>
+<div class="chapter" id="p1c3" style="--c:#1F5FA8"><h2>第4章　実装</h2><p class="aim"><span>この章の狙い</span>プログラムを「書く」だけでなく、チームで読み・管理し・改善できる形にする。</p><ol class="ch-toc"><li><a href="#s4-1"><b>4-1</b>言語とフレームワークの選び方</a></li><li><a href="#s4-2"><b>4-2</b>読みやすいコードの原則</a></li><li><a href="#s4-3"><b>4-3</b>バージョン管理（Git）の基本</a></li><li><a href="#s4-4"><b>4-4</b>コードレビューの目的と進め方</a></li></ol></div>
+<section class="sec" id="s4-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">4-1</span><h2>言語とフレームワークの選び方</h2><span class="sn">全85回中 第16回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（3-4「設計書は誰のために書くのか」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p><p><strong>問1. 設計書が最も長く、多く読まれるのは、どの期間でしょうか。</strong></p><p>答え：システムを作り終えたあとの、運用・保守の期間です。改修や障害対応、担当者の交代のたびに読まれます。</p><p><strong>問2. プログラムを読めばわかることを、設計書に細かく書き写さないほうがよいのはなぜでしょうか。</strong></p><p>答え：プログラムと設計書の二重管理になり、片方だけが更新されて、内容がずれていくからです。</p><p><strong>問3. AI時代に、設計書に加わる新しい読み手は誰でしょうか。</strong></p><p>答え：AI、つまりコーディングエージェントです。設計書を渡せば、AIはそれに沿ったコードを書きます。</p><p>第3章では、システムの形を決めて書き残すところまでを学びました。今回から第4章「実装」に入ります。最初のテーマは、プログラムを書く前に決める「何で作るか」です。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>プログラミング言語とフレームワークの役割の違いを知る</li><li>技術を選ぶときに確かめるべき観点を身につける</li><li>「流行っているから」で選ぶと何が起きるのかを理解する</li></ul>
+</div>
+<h3>実装とは、設計を動くものにする工程</h3>
+<p>1-3で学んだとおり、<strong>実装</strong>は設計書をもとにプログラムを書く工程です。家づくりにたとえると、図面ができあがり、いよいよ大工さんが柱を立て、壁を張っていく段階にあたります。</p>
+<p>大工さんが工事の前に材料や道具を選ぶように、実装でも最初に「どの言語で書くか」「どんな道具を使うか」を決めます。この選択は、3-1のアーキテクチャと同じく、後から変えるのが大変です。途中で言語を変えることは、ほとんど作り直しを意味するからです。</p>
+
+<h3>言語とフレームワークの違い</h3>
+<p>技術選びで出てくる言葉を、まず整理しておきましょう。</p>
+<ul><li><strong>プログラミング言語</strong>：コンピュータへの指示を書くための言葉。Python、JavaScript、Java、Goなど</li><li><strong>ライブラリ</strong>：よく使う処理を部品としてまとめたもの。日付の計算、PDFの作成など、必要なものを選んで使う</li><li><strong>フレームワーク</strong>：アプリケーションの骨組みと、作り方の決まりごとをまとめたもの。Webアプリなら、画面の表示、データベースへの保存、ログインといった、どのシステムにも必要な部分があらかじめ用意されている</li></ul>
+<p>料理にたとえると、言語は「日本語やフランス語のような、レシピを書く言葉」、ライブラリは「市販のだしやソース」、フレームワークは「調理器具と手順がそろったミールキット」です。ミールキットを使えば早く確実に作れますが、決められた手順から大きく外れた料理は作りにくくなります。フレームワークも同じで、決まりごとに従うかわりに、開発をぐっと速くしてくれます。</p>
+
+<figure class="fig"><img src="img/4-1/fig4-1-1.png" alt="図4-1-1　言語・ライブラリ・フレームワークの関係" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-1-1</span>言語・ライブラリ・フレームワークの関係</figcaption></figure>
+<h3>用途によって、向いている言語がある</h3>
+<p>どの言語でも、理屈の上ではたいていのものが作れます。それでも、分野ごとに「よく使われる言語」があります。</p>
+<ul><li><strong>Webの画面</strong>：JavaScript、TypeScript。ブラウザの上で動くのは、基本的にこの系統だけ</li><li><strong>Webのサーバ側</strong>：Python、Java、Go、PHP、Ruby、TypeScriptなど、選択肢が多い</li><li><strong>データ分析・AI</strong>：Pythonが圧倒的。AIのライブラリがそろっている</li><li><strong>スマートフォンアプリ</strong>：iPhoneはSwift、AndroidはKotlin。両方に対応する仕組みもある</li><li><strong>大規模な業務システム</strong>：JavaやC#が長く使われてきた</li></ul>
+<p>よく使われている言語を選ぶと、ライブラリや解説記事が多く、困ったときに答えが見つかりやすいという利点があります。</p>
+
+<figure class="fig"><img src="img/4-1/fig4-1-2.png" alt="図4-1-2　分野ごとに、よく使われる言語がある" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-1-2</span>分野ごとに、よく使われる言語がある</figcaption></figure>
+<h3>技術を選ぶときの5つの観点</h3>
+<p>言語やフレームワークを選ぶときは、次の観点で確かめます。</p>
+<ul><li><strong>要件に合っているか</strong>：作りたいものの分野や、性能などの非機能要件を満たせるか</li><li><strong>チームが使えるか</strong>：今いるメンバーが書けるか。慣れていない技術は、学ぶ時間の分だけ遅れる</li><li><strong>人を集められるか</strong>：その技術を使える人を、採用や外注で見つけられるか</li><li><strong>長く使えるか</strong>：更新が続いているか。使う人が多く、10年後も残っていそうか</li><li><strong>情報が多いか</strong>：解説や事例、困ったときの答えが見つかりやすいか</li></ul>
+<p>1-3で学んだとおり、システムは作ったあとに何年も運用・保守されます。技術選びでは、「今作れるか」だけでなく、「何年も直し続けられるか」を考えることが大切です。</p>
+
+<figure class="fig"><img src="img/4-1/fig4-1-3.png" alt="図4-1-3　技術を選ぶときの5つの観点" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-1-3</span>技術を選ぶときの5つの観点</figcaption></figure>
+<h3>受注システムなら、どう選ぶか</h3>
+<p>これまでの例の受注システムで考えてみましょう。社内の開発チームは3人で、全員がPythonでの開発経験があります。取引先が使う画面はブラウザで動けばよく、利用者は数百社ほどです。</p>
+<p>この場合、サーバ側はPythonと、その定番のWebフレームワークを選ぶのが自然です。チームがすぐに書け、情報も多く、性能も要件を十分に満たせます。仮に「最近話題の言語のほうが速いらしい」と聞いても、チームが一から学ぶ時間と、将来その言語を使える人を探す手間を考えると、得るものより失うものが大きくなります。</p>
+
+<h3>「流行っているから」で選ばない</h3>
+<p>技術の世界では、毎年のように新しい言語やフレームワークが話題になります。新しい技術には魅力がありますが、話題性だけで選ぶと、次のような問題が起きがちです。</p>
+<ul><li>情報が少なく、問題が起きたときに解決に時間がかかる</li><li>数年で更新が止まり、セキュリティの修正が受けられなくなる</li><li>使える人が少なく、担当者が辞めると誰も直せなくなる</li></ul>
+<p>業務システムでは、多くの人に使われ、実績のある<strong>枯れた技術</strong>を選ぶのが基本です。「枯れた」とは、悪い意味ではなく、長く使われて問題が出尽くし、安定しているという意味です。新しい技術を試したいときは、まず小さな社内ツールなど、失敗しても影響の小さいところで使ってみるのがよい進め方です。</p>
+<p>そして、3-1のアーキテクチャと同じく、選んだ理由を記録しておきましょう。「チーム全員がPythonに慣れているため」と書いてあれば、後から加わる人も納得できます。</p>
+
+<figure class="fig"><img src="img/4-1/fig4-1-4.png" alt="図4-1-4　話題の新技術と、枯れた技術" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-1-4</span>話題の新技術と、枯れた技術</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIの登場で、技術選びに新しい観点が加わりました。<strong>AIがその技術をよく知っているか</strong>です。生成AIは、インターネット上の大量のコードから学んでいます。そのため、PythonやTypeScriptのように広く使われている技術ほど、AIは正確なコードを書けます。一方、出たばかりのフレームワークや、社内だけで使っている独自の仕組みについては、AIの知識が古かったり、存在しない書き方を作り出してしまったりします。「人が使えるか」に加えて「AIと一緒に使えるか」を考えると、枯れた技術を選ぶ理由はさらに強くなります。AIと開発するときの道具については、第10章で詳しく学びます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>実装</dfn><span>設計をもとにプログラムを書き、動くものにする工程</span></li><li><dfn>ライブラリ</dfn><span>よく使う処理を、部品として使えるようにまとめたもの</span></li><li><dfn>フレームワーク</dfn><span>アプリケーションの骨組みと作り方の決まりごとをまとめたもの</span></li><li><dfn>枯れた技術</dfn><span>長く使われて問題が出尽くし、安定している技術</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>言語は指示を書く言葉、フレームワークは骨組みと決まりごとのセットである</li><li>技術は、要件、チーム、人の集めやすさ、寿命、情報の多さで選び、理由を記録する</li><li>業務システムでは枯れた技術が基本。AI時代には「AIがよく知っているか」も観点になる</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>ライブラリとフレームワークの違いを、一言で説明してください。</li><li>技術を選ぶときに、「今作れるか」だけでなく考えるべきことは何でしょうか。</li><li>AI時代に、広く使われている技術を選ぶとよい理由は何でしょうか。</li></ol>
+<p>（答えは次回4-2の冒頭で）</p>
+</div></div></section>
+<section class="sec" id="s4-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">4-2</span><h2>読みやすいコードの原則</h2><span class="sn">全85回中 第17回</span></div><div class="prose"><div class="box recap"><h3>前回の確認問題の答え合わせ</h3>
+<p>本題に入る前に、前回（4-1「言語とフレームワークの選び方」）の確認問題を振り返っておきましょう。自分の答えを思い出してから読み進めてみてください。</p><p><strong>問1. ライブラリとフレームワークの違いを、一言で説明してください。</strong></p><p>答え：ライブラリは必要な処理だけを選んで使う部品で、フレームワークはアプリケーションの骨組みと作り方の決まりごとのセットです。</p><p><strong>問2. 技術を選ぶときに、「今作れるか」だけでなく考えるべきことは何でしょうか。</strong></p><p>答え：「何年も直し続けられるか」です。チームが使えるか、人を集められるか、更新が続くか、情報が多いかを確かめます。</p><p><strong>問3. AI時代に、広く使われている技術を選ぶとよい理由は何でしょうか。</strong></p><p>答え：AIは大量のコードから学んでいるため、広く使われている技術ほど正確なコードを書けるからです。</p><p>前回は、何で作るかを決めました。今回は、いよいよ書いていくプログラムそのものについて、「どう書けばよいか」の基本を学びます。</p>
+</div>
+<div class="box learn"><h3>この節で学ぶこと</h3>
+<ul><li>コードは書く時間より読まれる時間のほうが長いことを知る</li><li>読みやすいコードにするための基本の原則を身につける</li><li>チームでコードの書き方をそろえる方法を学ぶ</li></ul>
+</div>
+<h3>コードは「読まれる」ために書く</h3>
+<p>プログラムは、コンピュータが実行するためのものです。けれども、コンピュータは意味のわからない名前でも、ごちゃごちゃに並んだ処理でも、文法さえ合っていれば文句を言わずに動かします。読みにくさで困るのは、いつも人間です。</p>
+<p>1-3で学んだとおり、システムは作ったあとに何年も改修されます。そのたびに、誰かが既存のコードを読み、どこを直せばよいかを探します。一度書いたコードは、書いた時間の何倍もの時間をかけて読まれるのです。読む人は、別の担当者かもしれませんし、半年後の自分かもしれません。<strong>読みやすいコード</strong>とは、そうした読み手が、短い時間で正しく理解できるコードのことです。</p>
+
+<figure class="fig"><img src="img/4-2/fig4-2-1.png" alt="図4-2-1　コードは書く時間より、読まれる時間のほうが長い" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-2-1</span>コードは書く時間より、読まれる時間のほうが長い</figcaption></figure>
+<h3>原則1：名前で中身を伝える</h3>
+<p>読みやすさで最も効果が大きいのが、名前の付け方です。変数や関数（処理のまとまり）には、中身がわかる名前を付けます。</p>
+<ul><li><strong>悪い例</strong>：「a」「data」「tmp」「flag」。何が入っているのか、読む人が推測するしかない</li><li><strong>よい例</strong>：「注文の合計金額」「在庫が足りるか」「税込価格を計算する」のように、何を表すか、何をするかが一目でわかる</li></ul>
+<p>実際のコードでは英語で「total_price」「has_enough_stock」のように書くことが多いですが、考え方は同じです。また、3-3で学んだ画面の言葉と同じく、同じものには同じ名前を使いましょう。ある場所で「customer」と呼んだ取引先を、別の場所で「client」と呼ぶと、読む人は別のものかと迷ってしまいます。</p>
+
+<figure class="fig"><img src="img/4-2/fig4-2-2.png" alt="図4-2-2　名前で中身を伝える" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-2-2</span>名前で中身を伝える</figcaption></figure>
+<h3>原則2：1つの関数には1つの仕事</h3>
+<p>1つの関数に、注文の確認、在庫の引き当て、メールの送信、請求書の作成まで詰め込むと、数百行の巨大なかたまりになります。どこで何をしているのかがわからず、1か所を直すと別の場所が壊れる、ということが起きやすくなります。</p>
+<p>処理は、1つの仕事ごとに小さな関数に分けましょう。「注文を受け付ける」関数の中身が、「入力を確かめる」「在庫を引き当てる」「確認メールを送る」という3つの関数の呼び出しになっていれば、全体の流れが目次のように読めます。</p>
+
+<figure class="fig"><img src="img/4-2/fig4-2-3.png" alt="図4-2-3　1つの関数には1つの仕事" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-2-3</span>1つの関数には1つの仕事</figcaption></figure>
+<h3>原則3：同じことを2回書かない</h3>
+<p>消費税の計算を、注文画面、請求書、売上集計の3か所に同じように書いていたとします。税率が変わったとき、3か所すべてを直さなければなりません。1か所でも直し忘れると、画面と請求書で金額が違う、という事故になります。</p>
+<p>同じ処理は1か所にまとめ、必要な場所からそれを呼び出すようにします。これは、3-2のデータ設計で学んだ「同じ情報は1か所にだけ持つ」と同じ考え方です。</p>
+
+<h3>原則4：コメントには「なぜ」を書く</h3>
+<p><strong>コメント</strong>は、コードの中に書いておく説明文です。ただし、「ここで合計に1を足す」のように、コードを読めばわかることを書いても役に立ちません。</p>
+<p>コメントに書くべきなのは、コードからは読み取れない「なぜ」です。たとえば「取引先A社だけは月末締めではなく20日締めの契約のため」と書いてあれば、一見不自然な処理の理由がわかり、うっかり消されることもありません。3-4で学んだ設計書と同じく、「なぜ」を残すことが、未来の読み手への何よりの助けになります。</p>
+
+<h3>チームで書き方をそろえる</h3>
+<p>読みやすさは、一人ひとりの心がけだけでは保てません。人によって書き方が違うと、それだけでコードは読みにくくなります。そこで、チームでは次のような仕組みを使います。</p>
+<ul><li><strong>コーディング規約</strong>：名前の付け方や書き方のルールを文書にまとめ、チームで共有する</li><li><strong>フォーマッター</strong>：字下げや空白などの見た目を、自動で整えてくれる道具</li><li><strong>静的解析ツール</strong>：プログラムを動かさずに読み、間違いやすい書き方や規約違反を指摘してくれる道具</li></ul>
+<p>見た目の統一は道具に任せ、人は名前や構造といった、道具では判断できない部分に集中するのが効率的です。さらに、4-4で学ぶコードレビューで、ほかの人の目でも確かめます。</p>
+
+<figure class="fig"><img src="img/4-2/fig4-2-4.png" alt="図4-2-4　チームで書き方をそろえる仕組み" loading="lazy" decoding="async"><figcaption><span class="fno" style="--c:#1F5FA8">図4-2-4</span>チームで書き方をそろえる仕組み</figcaption></figure>
+<div class="box ai"><h3><span class="ai-badge">AI</span>AI時代の視点</h3>
+<p>AIはコードを一瞬で書けるようになりました。だからこそ、読みやすさの価値はむしろ上がっています。AIが書いたコードを採用するかどうかを決めるのは人で、そのためには読んで理解できなければならないからです。また、AIも既存のコードを読んで続きを書きます。名前がわかりやすく、処理が小さく分かれたコードほど、AIも意図を正しくくみ取り、的確な変更を提案してくれます。AIに「この関数を読みやすく書き直して」「わかりやすい名前を提案して」と頼むのも、よい使い方です。第13章で、AIと一緒に実装を進める方法を詳しく学びます。</p>
+</div>
+<div class="box terms"><h3>重要用語</h3>
+<ul><li><dfn>関数</dfn><span>ひとまとまりの処理に名前を付け、何度でも呼び出せるようにしたもの</span></li><li><dfn>コメント</dfn><span>コードの中に書いておく、人のための説明文</span></li><li><dfn>コーディング規約</dfn><span>チームで決めた、コードの書き方のルール</span></li><li><dfn>静的解析ツール</dfn><span>プログラムを動かさずに読み、問題のある書き方を指摘する道具</span></li></ul>
+</div>
+<div class="box summary"><h3>まとめ</h3>
+<ul><li>コードは書く時間より読まれる時間のほうがずっと長い。読み手のために書く</li><li>名前で中身を伝え、1つの関数には1つの仕事、同じことは2回書かず、コメントには「なぜ」を書く</li><li>見た目の統一は規約と道具に任せ、人は名前と構造に集中する</li></ul>
+</div>
+<div class="box quiz"><h3>確認問題</h3>
+<ol><li>読みやすいコードが大切なのは、コードがどんな使われ方をするからでしょうか。</li><li>消費税の計算を3か所に同じように書くと、どんな問題が起きるでしょうか。</li><li>コメントに書くべきなのは、どんなことでしょうか。</li></ol>
+<p>（答えは次回4-3の冒頭で）</p>
+</div></div></section>
+<section class="sec todo" id="s4-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">4-3</span><h2>バージョン管理（Git）の基本</h2><span class="sn">全85回中 第18回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s4-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">4-4</span><h2>コードレビューの目的と進め方</h2><span class="sn">全85回中 第19回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p1c4" style="--c:#1F5FA8"><h2>第5章　テストと品質</h2><p class="aim"><span>この章の狙い</span>品質を「祈る」のではなく、テストで確かめて保証する方法を学ぶ。</p><ol class="ch-toc"><li><a href="#s5-1"><b>5-1</b>テストの種類：単体・結合・システム・受入</a></li><li><a href="#s5-2"><b>5-2</b>テストケースの作り方（テスト設計技法）</a></li><li><a href="#s5-3"><b>5-3</b>自動テストとCI（継続的インテグレーション）</a></li><li><a href="#s5-4"><b>5-4</b>品質とは何か：バグの少なさだけではない</a></li></ol></div>
+<section class="sec todo" id="s5-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">5-1</span><h2>テストの種類：単体・結合・システム・受入</h2><span class="sn">全85回中 第20回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s5-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">5-2</span><h2>テストケースの作り方（テスト設計技法）</h2><span class="sn">全85回中 第21回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s5-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">5-3</span><h2>自動テストとCI（継続的インテグレーション）</h2><span class="sn">全85回中 第22回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s5-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">5-4</span><h2>品質とは何か：バグの少なさだけではない</h2><span class="sn">全85回中 第23回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p1c5" style="--c:#1F5FA8"><h2>第6章　リリースと運用・保守</h2><p class="aim"><span>この章の狙い</span>システムは「作って終わり」ではなく、動かし続ける仕事のほうが長いことを理解する。</p><ol class="ch-toc"><li><a href="#s6-1"><b>6-1</b>クラウドとインフラの基本</a></li><li><a href="#s6-2"><b>6-2</b>デプロイとリリース管理</a></li><li><a href="#s6-3"><b>6-3</b>監視・障害対応・セキュリティの基本</a></li><li><a href="#s6-4"><b>6-4</b>保守・改修と技術的負債</a></li></ol></div>
+<section class="sec todo" id="s6-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">6-1</span><h2>クラウドとインフラの基本</h2><span class="sn">全85回中 第24回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s6-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">6-2</span><h2>デプロイとリリース管理</h2><span class="sn">全85回中 第25回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s6-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">6-3</span><h2>監視・障害対応・セキュリティの基本</h2><span class="sn">全85回中 第26回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s6-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">6-4</span><h2>保守・改修と技術的負債</h2><span class="sn">全85回中 第27回</span></div><p class="wip">この節は執筆中です。</p></section>
+<div class="chapter" id="p1c6" style="--c:#1F5FA8"><h2>第7章　プロジェクトマネジメント</h2><p class="aim"><span>この章の狙い</span>見積もり・計画・リスク・チームの4点から、プロジェクトを最後まで運ぶ力をつける。</p><ol class="ch-toc"><li><a href="#s7-1"><b>7-1</b>見積もりはなぜ外れるのか</a></li><li><a href="#s7-2"><b>7-2</b>スケジュールと進捗管理</a></li><li><a href="#s7-3"><b>7-3</b>リスク管理と課題管理</a></li><li><a href="#s7-4"><b>7-4</b>チームとコミュニケーション</a></li></ol></div>
+<section class="sec todo" id="s7-1" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">7-1</span><h2>見積もりはなぜ外れるのか</h2><span class="sn">全85回中 第28回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s7-2" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">7-2</span><h2>スケジュールと進捗管理</h2><span class="sn">全85回中 第29回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s7-3" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">7-3</span><h2>リスク管理と課題管理</h2><span class="sn">全85回中 第30回</span></div><p class="wip">この節は執筆中です。</p></section>
+<section class="sec todo" id="s7-4" style="--c:#1F5FA8"><div class="sec-head"><span class="sno">7-4</span><h2>チームとコミュニケーション</h2><span class="sn">全85回中 第31回</span></div><p class="wip">この節は執筆中です。</p></section><nav class="pager"><span></span><a href="index.html">表紙へ</a><a href="vol2.html">中巻「AI活用編」 →</a></nav></main></div>
+<script>
+// 目次の現在位置をハイライト
+(function(){var links=document.querySelectorAll('.side a[href^="#s"]');if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a){a.classList.add('on');}}})},{rootMargin:'-10% 0px -80% 0px'});
+document.querySelectorAll('section.sec').forEach(function(s){io.observe(s)});
+var t=document.querySelector('.toc-toggle'),side=document.querySelector('.side');if(t&&side){t.addEventListener('click',function(){side.classList.toggle('open')});side.addEventListener('click',function(e){if(e.target.tagName==='A')side.classList.remove('open')})}
+})();
+</script>
+</body>
+</html>
