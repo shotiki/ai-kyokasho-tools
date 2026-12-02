@@ -89,6 +89,8 @@ a{color:var(--link)}
 .fig img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 .fig figcaption{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:13.5px;color:var(--sub);margin-top:8px;display:flex;gap:10px;align-items:baseline}
 .fno{flex:none;font-weight:700;color:var(--c)}
+.fig a{display:block}
+@media (max-width:900px){.fig figcaption::after{content:"（タップで拡大）";margin-left:auto;flex:none;font-size:12px}}
 
 /* 表（付録） */
 .tbl{overflow-x:auto}

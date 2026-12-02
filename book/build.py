@@ -130,7 +130,7 @@ def place_figures(blocks, figs):
 
 def figure_html(fid, title, src, color):
     no = "図" + fid[3:]
-    return (f'<figure class="fig"><img src="{src}" alt="{html.escape(no + "　" + title)}" loading="lazy" decoding="async">'
+    return (f'<figure class="fig"><a href="{src}" target="_blank" rel="noopener" title="図を拡大して開く"><img src="{src}" alt="{html.escape(no + "　" + title)}" loading="lazy" decoding="async"></a>'
             f'<figcaption><span class="fno" style="--c:{color}">{no}</span>{html.escape(title)}</figcaption></figure>')
 
 
